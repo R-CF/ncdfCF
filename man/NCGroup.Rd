@@ -290,12 +290,13 @@ writes the new group to the netCDF resource, but only if it is open for
 writing.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{NCGroup$create_group(CFgroup)}
+    \preformatted{NCGroup$create_group(name, CFgroup)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
+      \item{\code{name}}{Character string with the name of the sub-group to create.}
       \item{\code{CFgroup}}{The \link{CFGroup} associated with this NC group.}
     }
     \if{html}{\out{</div>}}

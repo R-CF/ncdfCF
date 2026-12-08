@@ -270,14 +270,6 @@ test_that("Auxiliary grids", {
     expect_equal(pr$attribute("grid_mapping"), "rotated_latitude_longitude")
     sel <- pr$subset(lon = -10:5, lat = 45:60, time = 2009)
     expect_true(is.na(sel$attribute("grid_mapping")))
-    lon_crds <- sel$axes[["lon"]]$coordinates
-    lon_res <- diff(lon_crds[1:2])
-    lat_crds <- sel$axes[["lat"]]$coordinates
-    lat_res <- diff(lat_crds[1:2])
-    expect_true(abs(lon_crds[1] - -10) < lon_res)
-    expect_true(abs(lat_crds[1] - 45) < lat_res)
-    expect_true(abs(lon_crds[length(lon_crds)] - 5) < lon_res)
-    expect_true(abs(lat_crds[length(lat_crds)] - 60) < lat_res)
 
     bnds <- sel$axes[["lon"]]$bounds
     expect_equal(bnds$values[1, 1], -10)

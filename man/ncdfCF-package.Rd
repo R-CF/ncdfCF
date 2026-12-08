@@ -87,6 +87,8 @@ the "standard_name" attribute, or return all objects that have such the
 \item \code{has_subgroups()}: Indicates if the data set has subgroups below the root
 group.
 \item \code{hierarchy()}: Prints the group hierarchy in the data set to the console.
+\item \code{geozarr()}: (requires the \code{geozarr} package) Convert the entire data set
+to a Zarr store, using GeoZarr conventions.
 }
 
 \emph{\strong{S3 methods for CFDataset}}
@@ -132,16 +134,18 @@ result of the function.
 \item \code{profile()}: Extract a profile of data from the variable into a \code{CFVariable}
 or a \code{data.table}. Profiles can be for a single location, or zonal (e.g.
 across a longitude); multiple profiles can be extracted in a single call.
-\item \code{raw()}: The array of data values from the data object as read from the
+\item \code{raw()}: The array of data values from the data variable as read from the
 netCDF resource.
-\item \code{array()}: The array of data values from the data object, oriented in the
+\item \code{array()}: The array of data values from the data variable, oriented in the
 standard R arrangement.
 \item \code{terra()}: (requires the \code{terra} package) The data values from the data
-object as a \code{terra::SpatRaster} (2 or 3 dimensions) or
+variable as a \code{terra::SpatRaster} (2 or 3 dimensions) or
 \code{terra::SpatRasterDataset} (4 dimensions), with all relevant properties set.
-\item \code{data.table()}: (requires the \code{data.table} package) The data values from
-the data object as a \code{data.table} where every row consists of the permutation
-of the axis values and a final data value.
+\item \code{data.table()}: The data values from the data variable as a \code{data.table}
+where every row consists of the permutation of the axis coordinates and a
+final data value.
+\item \code{write_geozarr()}: (requires the \code{geozarr} package) Copy the data variable
+to a group in a Zarr store, using GeoZarr conventions.
 }
 
 \emph{\strong{New data variables}}

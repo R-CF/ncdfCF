@@ -995,8 +995,8 @@ CFVariable <- R6::R6Class("CFVariable",
     #'   replaced by the ordinal number of the vector element.
     #' @param .as_table Logical to flag if the results should be `CFVariable`
     #'   instances (`FALSE`, default) or a single `data.table` (`TRUE`). If
-    #'   `TRUE`, all `...` arguments must have the same number of elements, use
-    #'   the same axes and the `data.table` package must be installed.
+    #'   `TRUE`, all `...` arguments must have the same number of elements and
+    #'   use the same axes.
     #' @return If `.as_table == FALSE`, a `CFVariable` instance, or a list
     #'   thereof with each having one profile for each of the elements in the
     #'   "location" vectors of argument `...` and named with the respective
@@ -1043,11 +1043,9 @@ CFVariable <- R6::R6Class("CFVariable",
 
       # Check .as_table
       if (.as_table) {
-        if (!requireNamespace("data.table", quietly = TRUE))
-          stop("Please install package 'data.table' before calling this method", call. = FALSE)
         hasNA <- any(sapply(sel_indices, function(x) any(x == 0L)))
         if (!all(sel_lengths == sel_lengths[1L]) || hasNA)
-          stop("All ... arguments must have the same length and use same axes when `.as_table = TRUE`.", call. = FALSE)
+          stop("All ... arguments must have the same length and use same axes when `.as_table = TRUE`", call. = FALSE)
       }
 
       # Check .names
@@ -1304,8 +1302,7 @@ CFVariable <- R6::R6Class("CFVariable",
     },
 
     #' @description Retrieve the data variable in the object in the form of a
-    #'   `data.table`. The `data.table` package needs to be installed for this
-    #'   method to work.
+    #'   `data.table`.
     #'
     #'   The attributes associated with this data variable will be mostly lost.
     #'   If present, attributes 'long_name' and 'units' are attached to the
@@ -1320,9 +1317,6 @@ CFVariable <- R6::R6Class("CFVariable",
     #'   long name of this data variable, `units` indicates the physical unit of
     #'   the data values.
     data.table = function(var_as_column = FALSE) {
-      if (!requireNamespace("data.table", quietly = TRUE))
-        stop("Please install package 'data.table' before using this functionality", call. = FALSE)
-
       exp <- expand.grid(lapply(private$.axes, function(ax) ax$coordinates),
                          KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
       dt <- data.table::as.data.table(exp)

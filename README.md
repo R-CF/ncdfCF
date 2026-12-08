@@ -56,9 +56,9 @@ fn <- system.file("extdata", "ERA5land_Rwanda_20160101.nc", package = "ncdfCF")
 #>  tp   Total precipitation   m     NC_DOUBLE longitude, latitude, time
 #> 
 #> Attributes:
-#>  name        type    length value                             
-#>  Conventions NC_CHAR  6     CF-1.6                            
-#>  history     NC_CHAR 34     Attributes simplified for example.
+#>  name        type    length value                         
+#>  Conventions NC_CHAR  6     CF-1.6                        
+#>  history     NC_CHAR 34     Attributes simplified for e...
 ```
 
 You can convert a suitable R object into a `CFVariable` instance quite
@@ -82,7 +82,7 @@ dimnames(arr) <- list(lat = c(45, 44, 43, 42, 41, 40), lon = c(0, 1, 2, 3, 4),
 (obj <- as_CF("a_new_CF_object", arr))
 #> <Variable> a_new_CF_object 
 #> 
-#> Values: [-2.616296 ... 2.40038] 
+#> Values: [-2.264847 ... 2.230441] 
 #>     NA: 0 (0.0%)
 #> 
 #> Axes:
@@ -92,8 +92,8 @@ dimnames(arr) <- list(lat = c(45, 44, 43, 42, 41, 40), lon = c(0, 1, 2, 3, 4),
 #>  T    time 4      [2025-07-01 ... 2025-07-04] days since 1970-01-01T00:00:00
 #> 
 #> Attributes:
-#>  name         type      length value             
-#>  actual_range NC_DOUBLE 2      -2.616296, 2.40038
+#>  name         type      length value              
+#>  actual_range NC_DOUBLE 2      -2.264847, 2.230441
 
 # Axes are of a specific type and have basic attributes set
 obj$axes[["lat"]]
@@ -154,8 +154,6 @@ features:
 ##### CF Metadata Conventions
 
 - Cell methods.
-- Support for discrete sampling geometries.
-- Compliance with CMIP5 / CMIP6 requirements.
 
 ## Installation
 

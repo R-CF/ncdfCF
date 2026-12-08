@@ -36,6 +36,10 @@ CFDataset <- R6::R6Class("CFDataset",
     #'   CORDEX climate projection data.
     file_type = "Generic netCDF data",
 
+    #' @field collection The [CFFeatureCollection] of a netCDF resource that uses
+    #'   a discrete sampling geometry, `NULL` otherwise.
+    collection = NULL,
+
     #' @description Create an instance of this class. Do not instantiate this
     #'   class directly; instead, call [open_ncdf()] which will return an
     #'   instance that has all properties read from the netCDF resource, or
@@ -84,7 +88,7 @@ CFDataset <- R6::R6Class("CFDataset",
           cat("\nExternal variable", if (length(ev) > 1L) "s", ": ", paste(names(ev), collapse = ", "), "\n", sep = "")
       }
 
-      self$root$print_attributes(width = 50L)
+      self$root$print_attributes(...)
     },
 
     #' @description Print the group hierarchy to the console.
@@ -131,17 +135,19 @@ CFDataset <- R6::R6Class("CFDataset",
 
     #' @description Find an object by its name. Given the name of a CF data
     #'   variable or axis, possibly preceded by an absolute group path, return
-    #'   the object to the caller.
+    #'   the object to the caller. In a data set with a discrete sampling
+    #'   geometry, the name can also be that of a [CFFeatureVariable] or the
+    #'   identifier of a [CFFeature]; see [CFFeatureCollection]. Failing these,
+    #'   the netCDF object with the name is returned.
     #' @param name The name of a CF data variable or axis, with an optional
-    #'   absolute group path.
+    #'   absolute group path, the name of a variable of a discrete sampling
+    #'   geometry, or the identifier of a feature.
     #' @return The object with the provided name. If the object is not found,
     #'   returns `NULL`.
     find_by_name = function(name) {
-      obj <- self$root$find_by_name(name)
-      if (is.null(obj))
+      self$root$find_by_name(name) %||%
+        (if (!is.null(self$collection)) self$collection$find_by_name(name)) %||%
         self$root$NC$find_by_name(name)
-      else
-        obj
     },
 
     #' @description This method lists the CF data variables located in this

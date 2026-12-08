@@ -36,6 +36,13 @@ reference:
   - dim.AOI
   - Ops.CFVariable
   - geom_ncdf
+- subtitle: Discrete sampling geometries
+  desc: >
+    Observations at stations, along trajectories and in profiles are stored as discrete sampling geometries. A data set with a `featureType` attribute gives access to its features through a feature collection, which holds the features and variables of the data set. See the article "Discrete sampling geometries" for details.
+  contents:
+  - CFFeatureCollection
+  - CFFeature
+  - CFFeatureVariable
 - subtitle: Axes
   desc: |
     The shape of a data variable is described by the set of axes that it links to. There are specialised axes for specific types of axes, such as for longitude and latitude, or more generic types, each having their own class inheriting from the "virtual" `CFAxis` class.

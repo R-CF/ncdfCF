@@ -73,8 +73,6 @@ Development plans for the near future focus on supporting the below features:
 ##### CF Metadata Conventions
 
  * Cell methods.
- * Support for discrete sampling geometries.
- * Compliance with CMIP5 / CMIP6 requirements.
 
 ## Installation
 

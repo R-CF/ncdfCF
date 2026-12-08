@@ -1,0 +1,111 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 440' width='680' height='440'><defs><marker id='arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#333333'/></marker></defs><rect width='680' height='440' fill='white'/><text x='20' y='28' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>Orthogonal multidimensional</text>
+<text x='20' y='44' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>all features share the element coordinate</text>
+<rect x='60' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='73.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a1</text>
+<rect x='86' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='99.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a2</text>
+<rect x='112' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='125.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a3</text>
+<rect x='138' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='151.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a4</text>
+<rect x='60' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='73.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b1</text>
+<rect x='86' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='99.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b2</text>
+<rect x='112' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='125.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b3</text>
+<rect x='138' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='151.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b4</text>
+<rect x='60' y='100' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='73.0' y='114' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c1</text>
+<rect x='86' y='100' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='99.0' y='114' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c2</text>
+<rect x='112' y='100' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='125.0' y='114' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c3</text>
+<rect x='138' y='100' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='151.0' y='114' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c4</text>
+<text x='48' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='end' font-weight='bold' font-style='normal' fill='#333333'>A</text>
+<text x='48' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='end' font-weight='bold' font-style='normal' fill='#333333'>B</text>
+<text x='48' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='end' font-weight='bold' font-style='normal' fill='#333333'>C</text>
+<text x='60' y='136' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>time(obs)</text>
+<text x='60' y='150' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>tas(station, obs)</text>
+<text x='360' y='28' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>Incomplete multidimensional</text>
+<text x='360' y='44' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>own element coordinates, padded</text>
+<rect x='400' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='413.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a1</text>
+<rect x='426' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='439.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a2</text>
+<rect x='452' y='60' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='465.0' y='74' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a3</text>
+<rect x='478' y='60' width='26' height='20' rx='0' fill='#ffffff' stroke='#bdbdbd' stroke-width='0.8' stroke-dasharray='2,2'/>
+<rect x='400' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='413.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b1</text>
+<rect x='426' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='439.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b2</text>
+<rect x='452' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='465.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b3</text>
+<rect x='478' y='80' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='491.0' y='94' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b4</text>
+<rect x='400' y='100' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='413.0' y='114' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c1</text>
+<rect x='426' y='100' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='439.0' y='114' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c2</text>
+<rect x='452' y='100' width='26' height='20' rx='0' fill='#ffffff' stroke='#bdbdbd' stroke-width='0.8' stroke-dasharray='2,2'/>
+<rect x='478' y='100' width='26' height='20' rx='0' fill='#ffffff' stroke='#bdbdbd' stroke-width='0.8' stroke-dasharray='2,2'/>
+<text x='388' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='end' font-weight='bold' font-style='normal' fill='#333333'>A</text>
+<text x='388' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='end' font-weight='bold' font-style='normal' fill='#333333'>B</text>
+<text x='388' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='end' font-weight='bold' font-style='normal' fill='#333333'>C</text>
+<text x='400' y='136' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>time(station, obs)</text>
+<text x='400' y='150' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>tas(station, obs)</text>
+<rect x='520' y='64' width='12' height='12' rx='0' fill='#ffffff' stroke='#bdbdbd' stroke-width='0.8' stroke-dasharray='2,2'/>
+<text x='538' y='74' font-family='Helvetica, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>missing value</text>
+<text x='20' y='196' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>Contiguous ragged</text>
+<text x='20' y='212' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>blocks per feature; count variable on the instance dimension</text>
+<rect x='60' y='228' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='73' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a1</text>
+<rect x='86' y='228' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='99' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a2</text>
+<rect x='112' y='228' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='125' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a3</text>
+<rect x='138' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='151' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b1</text>
+<rect x='164' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='177' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b2</text>
+<rect x='190' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='203' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b3</text>
+<rect x='216' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='229' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b4</text>
+<rect x='242' y='228' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='255' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c1</text>
+<rect x='268' y='228' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='281' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c2</text>
+<text x='60' y='266' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>tas(obs)</text>
+<text x='60' y='290' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>row_size(station) = 3, 4, 2</text>
+<text x='60' y='304' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>:sample_dimension = "obs"</text>
+<text x='360' y='196' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>Indexed ragged</text>
+<text x='360' y='212' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>any order; index variable on the sample dimension</text>
+<rect x='400' y='228' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='413' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a1</text>
+<rect x='426' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='439' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b1</text>
+<rect x='452' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='465' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b2</text>
+<rect x='478' y='228' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='491' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a2</text>
+<rect x='504' y='228' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='517' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c1</text>
+<rect x='530' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='543' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b3</text>
+<rect x='556' y='228' width='26' height='20' rx='0' fill='#b8d8e9' stroke='#666666' stroke-width='0.8'/>
+<text x='569' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>a3</text>
+<rect x='582' y='228' width='26' height='20' rx='0' fill='#b8e4d8' stroke='#666666' stroke-width='0.8'/>
+<text x='595' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>c2</text>
+<rect x='608' y='228' width='26' height='20' rx='0' fill='#f8e4b8' stroke='#666666' stroke-width='0.8'/>
+<text x='621' y='242' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='middle' font-weight='normal' font-style='normal' fill='#333333'>b4</text>
+<text x='400' y='266' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>tas(obs)</text>
+<text x='400' y='290' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>station_index(obs) = 0,1,1,0,2,1,0,2,1</text>
+<text x='400' y='304' font-family='Menlo, Consolas, monospace' font-size='10' text-anchor='start' font-weight='normal' font-style='normal' fill='#555555'>:instance_dimension = "station"</text>
+<rect x='20' y='340' width='640' height='76' rx='6' fill='#f7f7f7' stroke='#999999' stroke-width='1'/>
+<text x='36' y='362' font-family='Helvetica, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>ncdfCF reads all four into the same structure:</text>
+<text x='36' y='380' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>an instance table of 3 stations and an observation table of 9 observations, each</text>
+<text x='36' y='396' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>observation linked to its station (padding removed).</text></svg>

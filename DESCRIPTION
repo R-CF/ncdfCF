@@ -16,6 +16,7 @@ Roxygen: list(markdown = TRUE)
 Imports: 
     abind,
     CFtime,
+    data.table,
     methods,
     R6,
     RNetCDF,
@@ -36,11 +37,14 @@ Collate:
     'CFCellMeasure.R'
     'CFData.R'
     'CFDataset.R'
+    'NCObject.R'
+    'CFObject.R'
+    'CFFeature.R'
+    'CFFeatureCollection.R'
+    'CFFeatureVariable.R'
     'CFGridMapping.R'
     'CFGroup.R'
     'CFLabel.R'
-    'NCObject.R'
-    'CFObject.R'
     'CFStandardNames.R'
     'CFVariable.R'
     'CFVariableL3b.R'
@@ -60,7 +64,6 @@ Collate:
     'zarr.R'
     'zzz.R'
 Suggests: 
-    data.table,
     geozarr (>= 0.4.0),
     ggplot2,
     knitr,

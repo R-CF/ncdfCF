@@ -79,6 +79,8 @@
 #' * `has_subgroups()`: Indicates if the data set has subgroups below the root
 #' group.
 #' * `hierarchy()`: Prints the group hierarchy in the data set to the console.
+#' * `geozarr()`: (requires the `geozarr` package) Convert the entire data set
+#' to a Zarr store, using GeoZarr conventions.
 #'
 #' ***S3 methods for CFDataset***
 #'
@@ -121,16 +123,18 @@
 #' * `profile()`: Extract a profile of data from the variable into a `CFVariable`
 #' or a `data.table`. Profiles can be for a single location, or zonal (e.g.
 #' across a longitude); multiple profiles can be extracted in a single call.
-#' * `raw()`: The array of data values from the data object as read from the
+#' * `raw()`: The array of data values from the data variable as read from the
 #' netCDF resource.
-#' * `array()`: The array of data values from the data object, oriented in the
+#' * `array()`: The array of data values from the data variable, oriented in the
 #' standard R arrangement.
 #' * `terra()`: (requires the `terra` package) The data values from the data
-#' object as a `terra::SpatRaster` (2 or 3 dimensions) or
+#' variable as a `terra::SpatRaster` (2 or 3 dimensions) or
 #' `terra::SpatRasterDataset` (4 dimensions), with all relevant properties set.
-#' * `data.table()`: (requires the `data.table` package) The data values from
-#' the data object as a `data.table` where every row consists of the permutation
-#' of the axis values and a final data value.
+#' * `data.table()`: The data values from the data variable as a `data.table`
+#' where every row consists of the permutation of the axis coordinates and a
+#' final data value.
+#' * `write_geozarr()`: (requires the `geozarr` package) Copy the data variable
+#' to a group in a Zarr store, using GeoZarr conventions.
 #'
 #' ***New data variables***
 #'

@@ -24,6 +24,14 @@ netCDF dimensions, variables and attributes to generate the corresponding CF
 objects. The data for the CF variables is not read, please see \link{CFVariable}
 for methods to read the variable data.
 }
+\details{
+A netCDF resource with a discrete sampling geometry, identified by a valid
+\code{featureType} attribute, is read as a \link{CFFeatureCollection} in the
+\code{collection} field of the returned \link{CFDataset}. All data variables in such a
+resource belong to the collection, so no \link{CFVariable} instances are created.
+If the collection cannot be built from the resource, a warning is given and
+the resource is read as generic netCDF data.
+}
 \examples{
 fn <- system.file("extdata",
   "pr_day_EC-Earth3-CC_ssp245_r1i1p1f1_gr_20230101-20231231_vncdfCF.nc",

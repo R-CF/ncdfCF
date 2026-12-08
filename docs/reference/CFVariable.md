@@ -550,8 +550,8 @@ values of each axis.
 
   Logical to flag if the results should be `CFVariable` instances
   (`FALSE`, default) or a single `data.table` (`TRUE`). If `TRUE`, all
-  `...` arguments must have the same number of elements, use the same
-  axes and the `data.table` package must be installed.
+  `...` arguments must have the same number of elements and use the same
+  axes.
 
 #### Details
 
@@ -785,7 +785,6 @@ instance.
 ### `CFVariable$data.table()`
 
 Retrieve the data variable in the object in the form of a `data.table`.
-The `data.table` package needs to be installed for this method to work.
 
 The attributes associated with this data variable will be mostly lost.
 If present, attributes 'long_name' and 'units' are attached to the

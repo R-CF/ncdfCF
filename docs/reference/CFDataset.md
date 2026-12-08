@@ -36,6 +36,13 @@ netCDF resource, organized in groups.
   need special processing), and CMIP5, CMIP6 and CORDEX climate
   projection data.
 
+- `collection`:
+
+  The
+  [CFFeatureCollection](https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.md)
+  of a netCDF resource that uses a discrete sampling geometry, `NULL`
+  otherwise.
+
 ## Active bindings
 
 - `friendlyClassName`:
@@ -209,7 +216,13 @@ Logical to indicate that the netCDF resource uses subgroups.
 
 Find an object by its name. Given the name of a CF data variable or
 axis, possibly preceded by an absolute group path, return the object to
-the caller.
+the caller. In a data set with a discrete sampling geometry, the name
+can also be that of a
+[CFFeatureVariable](https://r-cf.github.io/ncdfCF/reference/CFFeatureVariable.md)
+or the identifier of a
+[CFFeature](https://r-cf.github.io/ncdfCF/reference/CFFeature.md); see
+[CFFeatureCollection](https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.md).
+Failing these, the netCDF object with the name is returned.
 
 #### Usage
 
@@ -220,7 +233,8 @@ the caller.
 - `name`:
 
   The name of a CF data variable or axis, with an optional absolute
-  group path.
+  group path, the name of a variable of a discrete sampling geometry, or
+  the identifier of a feature.
 
 #### Returns
 

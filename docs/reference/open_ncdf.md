@@ -31,6 +31,19 @@ open_ncdf(resource, write = FALSE)
 An `CFDataset` instance, or an error if the resource was not found or
 errored upon reading.
 
+## Details
+
+A netCDF resource with a discrete sampling geometry, identified by a
+valid `featureType` attribute, is read as a
+[CFFeatureCollection](https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.md)
+in the `collection` field of the returned
+[CFDataset](https://r-cf.github.io/ncdfCF/reference/CFDataset.md). All
+data variables in such a resource belong to the collection, so no
+[CFVariable](https://r-cf.github.io/ncdfCF/reference/CFVariable.md)
+instances are created. If the collection cannot be built from the
+resource, a warning is given and the resource is read as generic netCDF
+data.
+
 ## Examples
 
 ``` r
@@ -39,7 +52,7 @@ fn <- system.file("extdata",
   package = "ncdfCF")
 (ds <- open_ncdf(fn))
 #> <Dataset> pr_day_EC-Earth3-CC_ssp245_r1i1p1f1_gr_20230101-20231231_vncdfCF 
-#> Resource   : /private/var/folders/gs/s0mmlczn4l7bjbmwfrrhjlt80000gn/T/Rtmp0ZpWAr/temp_libpath1199328eab1d6/ncdfCF/extdata/pr_day_EC-Earth3-CC_ssp245_r1i1p1f1_gr_20230101-20231231_vncdfCF.nc 
+#> Resource   : /private/var/folders/gs/s0mmlczn4l7bjbmwfrrhjlt80000gn/T/RtmpbZUPHf/temp_libpath1787979aa0c7a/ncdfCF/extdata/pr_day_EC-Earth3-CC_ssp245_r1i1p1f1_gr_20230101-20231231_vncdfCF.nc 
 #> Format     : netcdf4 
 #> Collection : CMIP6 
 #> Conventions: CF-1.7 CMIP-6.2 
@@ -52,26 +65,15 @@ fn <- system.file("extdata",
 #> External variable: areacella
 #> 
 #> Attributes:
-#>  name               type    length
-#>  Conventions        NC_CHAR  15   
-#>  source             NC_CHAR 546   
-#>  experiment         NC_CHAR  30   
-#>  experiment_id      NC_CHAR   6   
-#>  external_variables NC_CHAR   9   
-#>  institution_id     NC_CHAR  19   
-#>  mip_era            NC_CHAR   5   
-#>  title              NC_CHAR  38   
-#>  license            NC_CHAR 845   
-#>  comment            NC_CHAR 112   
-#>  value                                               
-#>  CF-1.7 CMIP-6.2                                     
-#>  EC-Earth3-CC (2019): \naerosol: none\natmos: IFS ...
-#>  update of RCP4.5 based on SSP2                      
-#>  ssp245                                              
-#>  areacella                                           
-#>  EC-Earth-Consortium                                 
-#>  CMIP6                                               
-#>  EC-Earth3-CC output prepared for CMIP6              
-#>  CMIP6 model data produced by EC-Earth-Consortiu...  
-#>  The netCDF file, including its attributes, has ...  
+#>  name               type    length value                          
+#>  Conventions        NC_CHAR  15    CF-1.7 CMIP-6.2                
+#>  source             NC_CHAR 546    EC-Earth3-CC (2019): \naeros...
+#>  experiment         NC_CHAR  30    update of RCP4.5 based on SSP2 
+#>  experiment_id      NC_CHAR   6    ssp245                         
+#>  external_variables NC_CHAR   9    areacella                      
+#>  institution_id     NC_CHAR  19    EC-Earth-Consortium            
+#>  mip_era            NC_CHAR   5    CMIP6                          
+#>  title              NC_CHAR  38    EC-Earth3-CC output prepare... 
+#>  license            NC_CHAR 845    CMIP6 model data produced b... 
+#>  comment            NC_CHAR 112    The netCDF file, including ... 
 ```

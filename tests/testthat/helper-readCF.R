@@ -31,7 +31,7 @@
 # A file with the structure of a glider trajectory in a discrete sampling
 # geometry: a single `row` dimension without coordinate variable, string-length
 # dimensions, auxiliary coordinates and ancillary variables.
-.write_dsg <- function() {
+.write_dsg <- function(feature_type = "trajectory") {
   n <- 5L
   .write_nc(c(row = n, TRAJECTORY_strlen = 6L), list(
     list(name = "time", type = "NC_DOUBLE", dims = "row", data = as.numeric(1:n * 60),
@@ -46,7 +46,7 @@
     list(name = "PRES", type = "NC_DOUBLE", dims = "row", data = as.numeric(1:n),
          atts = list(units = "decibar", ancillary_variables = "PRES_QC", coordinates = "time latitude longitude")),
     list(name = "PRES_QC", type = "NC_BYTE", dims = "row", data = rep(1L, n))
-  ), gatts = list(featureType = "trajectory", Conventions = "CF-1.13"))
+  ), gatts = c(list(Conventions = "CF-1.13"), if (!is.null(feature_type)) list(featureType = feature_type)))
 }
 
 # Names of the axes of a CF variable.

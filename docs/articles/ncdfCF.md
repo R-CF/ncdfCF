@@ -144,7 +144,7 @@ fn <- system.file("extdata", "ERA5land_Rwanda_20160101.nc", package = "ncdfCF")
 # Open the file, all metadata is read
 (ds <- open_ncdf(fn))
 #> <Dataset> ERA5land_Rwanda_20160101 
-#> Resource   : /private/var/folders/gs/s0mmlczn4l7bjbmwfrrhjlt80000gn/T/Rtmp0ZpWAr/temp_libpath1199328eab1d6/ncdfCF/extdata/ERA5land_Rwanda_20160101.nc 
+#> Resource   : /private/var/folders/gs/s0mmlczn4l7bjbmwfrrhjlt80000gn/T/RtmpbZUPHf/temp_libpath1787979aa0c7a/ncdfCF/extdata/ERA5land_Rwanda_20160101.nc 
 #> Format     : offset64 
 #> Collection : Generic netCDF data 
 #> Conventions: CF-1.6 
@@ -156,9 +156,9 @@ fn <- system.file("extdata", "ERA5land_Rwanda_20160101.nc", package = "ncdfCF")
 #>  tp   Total precipitation   m     NC_DOUBLE longitude, latitude, time
 #> 
 #> Attributes:
-#>  name        type    length value                             
-#>  Conventions NC_CHAR  6     CF-1.6                            
-#>  history     NC_CHAR 34     Attributes simplified for example.
+#>  name        type    length value                         
+#>  Conventions NC_CHAR  6     CF-1.6                        
+#>  history     NC_CHAR 34     Attributes simplified for e...
   
 # Variables can be accessed through standard list-type extraction syntax
 (t2m <- ds[["t2m"]])
@@ -799,6 +799,9 @@ head(dt <- ts$data.table())
 #> 4:      29.2       -1 2016-01-01T09:00:00 298.8195
 #> 5:      29.3       -1 2016-01-01T09:00:00 300.1376
 #> 6:      29.4       -1 2016-01-01T09:00:00 300.8583
+```
+
+``` r
 
 #install.packages("terra")
 suppressMessages(library(terra))

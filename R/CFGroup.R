@@ -87,7 +87,7 @@ CFGroup <- R6::R6Class("CFGroup",
       if (self$has_subgroups)
       cat("Subgroups :", paste(names(self$subgroups), collapse = ", "), "\n")
 
-      self$print_attributes(width = 50L)
+      self$print_attributes(...)
     },
 
     #' @description Prints the hierarchy of the group and its subgroups to the

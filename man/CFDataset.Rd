@@ -32,6 +32,9 @@ discrete sampling geometries (DSG). Other file types that can be
 identified include L3b files used by NASA and NOAA for satellite
 imagery (these data sets need special processing), and CMIP5, CMIP6 and
 CORDEX climate projection data.}
+
+    \item{\code{collection}}{The \link{CFFeatureCollection} of a netCDF resource that uses
+a discrete sampling geometry, \code{NULL} otherwise.}
   }
   \if{html}{\out{</div>}}
 }
@@ -189,7 +192,10 @@ indeed organized with subgroups.
 \subsection{\code{CFDataset$find_by_name()}}{
   Find an object by its name. Given the name of a CF data
 variable or axis, possibly preceded by an absolute group path, return
-the object to the caller.
+the object to the caller. In a data set with a discrete sampling
+geometry, the name can also be that of a \link{CFFeatureVariable} or the
+identifier of a \link{CFFeature}; see \link{CFFeatureCollection}. Failing these,
+the netCDF object with the name is returned.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{CFDataset$find_by_name(name)}
@@ -199,7 +205,8 @@ the object to the caller.
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{name}}{The name of a CF data variable or axis, with an optional
-absolute group path.}
+absolute group path, the name of a variable of a discrete sampling
+geometry, or the identifier of a feature.}
     }
     \if{html}{\out{</div>}}
   }

@@ -10,7 +10,8 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Easy Access to NetCDF Files with CF Metadata Conventions">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Easy Access to NetCDF Files with CF Metadata Conventions">
 <meta name="description" content="Network Common Data Form (netCDF) files are widely used for scientific data. Library-level access in R is provided through packages RNetCDF and ncdf4. Package ncdfCF is built on top of RNetCDF and makes the data and its attributes available as a set of R6 classes that are informed by the Climate and Forecasting Metadata Conventions. Access to the data uses standard R subsetting operators and common function forms.">
 <meta property="og:description" content="Network Common Data Form (netCDF) files are widely used for scientific data. Library-level access in R is provided through packages RNetCDF and ncdf4. Package ncdfCF is built on top of RNetCDF and makes the data and its attributes available as a set of R6 classes that are informed by the Climate and Forecasting Metadata Conventions. Access to the data uses standard R subsetting operators and common function forms.">
 </head>
@@ -22,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ncdfCF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +40,8 @@
 <li><a class="dropdown-item" href="articles/31_Creating.html">1. Creating new data sets and variables</a></li>
     <li><a class="dropdown-item" href="articles/32_R-CF.html">2. R and CF Metadata Conventions</a></li>
     <li><a class="dropdown-item" href="articles/33_Exporting_data.html">3. Exporting data</a></li>
-    <li><a class="dropdown-item" href="articles/34_Troubleshooting.html">4. Troubleshooting</a></li>
+    <li><a class="dropdown-item" href="articles/34_Discrete_sampling_geometries.html">4. Discrete sampling geometries</a></li>
+    <li><a class="dropdown-item" href="articles/35_Troubleshooting.html">5. Troubleshooting</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -87,9 +89,9 @@
 <span><span class="co">#&gt;  tp   Total precipitation   m     NC_DOUBLE longitude, latitude, time</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attributes:</span></span>
-<span><span class="co">#&gt;  name        type    length value                             </span></span>
-<span><span class="co">#&gt;  Conventions NC_CHAR  6     CF-1.6                            </span></span>
-<span><span class="co">#&gt;  history     NC_CHAR 34     Attributes simplified for example.</span></span></code></pre></div>
+<span><span class="co">#&gt;  name        type    length value                         </span></span>
+<span><span class="co">#&gt;  Conventions NC_CHAR  6     CF-1.6                        </span></span>
+<span><span class="co">#&gt;  history     NC_CHAR 34     Attributes simplified for e...</span></span></code></pre></div>
 <p>You can convert a suitable R object into a <code>CFVariable</code> instance quite easily. R objects that are supported include arrays, matrices and vectors of type logical, integer, numeric or logical.</p>
 <p>If the R object has <code>dimnames</code> set, these will be used to create more informed axes. More interestingly, if your array represents some spatial data you can give your <code>dimnames</code> appropriate names (“lat”, “lon”, “latitude”, “longitude”, case-insensitive) and the corresponding axis will be created (if the coordinate values in the <code>dimnames</code> are within the domain of the axis type). For “time” coordinates, these are automatically detected irrespective of the name.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -101,7 +103,7 @@
 <span><span class="op">(</span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/as_CF.html">as_CF</a></span><span class="op">(</span><span class="st">"a_new_CF_object"</span>, <span class="va">arr</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;Variable&gt; a_new_CF_object </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Values: [-2.54328 ... 2.501505] </span></span>
+<span><span class="co">#&gt; Values: [-2.264847 ... 2.230441] </span></span>
 <span><span class="co">#&gt;     NA: 0 (0.0%)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Axes:</span></span>
@@ -111,8 +113,8 @@
 <span><span class="co">#&gt;  T    time 4      [2025-07-01 ... 2025-07-04] days since 1970-01-01T00:00:00</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attributes:</span></span>
-<span><span class="co">#&gt;  name         type      length value             </span></span>
-<span><span class="co">#&gt;  actual_range NC_DOUBLE 2      -2.54328, 2.501505</span></span>
+<span><span class="co">#&gt;  name         type      length value              </span></span>
+<span><span class="co">#&gt;  actual_range NC_DOUBLE 2      -2.264847, 2.230441</span></span>
 <span></span>
 <span><span class="co"># Axes are of a specific type and have basic attributes set</span></span>
 <span><span class="va">obj</span><span class="op">$</span><span class="va">axes</span><span class="op">[[</span><span class="st">"lat"</span><span class="op">]</span><span class="op">]</span></span>
@@ -164,8 +166,6 @@
 </h5>
 <ul>
 <li>Cell methods.</li>
-<li>Support for discrete sampling geometries.</li>
-<li>Compliance with CMIP5 / CMIP6 requirements.</li>
 </ul>
 </div>
 </div>
@@ -221,6 +221,7 @@
 <li><a href="https://mit-license.org" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: GPL v3"></a></li>
 <li><a href="https://github.com/R-CF/ncdfCF/commits/main" class="external-link"><img src="https://img.shields.io/github/last-commit/R-CF/ncdfCF" alt="Last commit"></a></li>
 <li><a href="https://github.com/R-CF/ncdfCF/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/R-CF/ncdfCF/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://app.codecov.io/gh/R-CF/ncdfCF" class="external-link"><img src="https://codecov.io/gh/R-CF/ncdfCF/graph/badge.svg" alt="Codecov test coverage"></a></li>
 </ul>
 </div>
 

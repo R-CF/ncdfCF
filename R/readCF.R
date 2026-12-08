@@ -5,6 +5,13 @@
 #' objects. The data for the CF variables is not read, please see [CFVariable]
 #' for methods to read the variable data.
 #'
+#' A netCDF resource with a discrete sampling geometry, identified by a valid
+#' `featureType` attribute, is read as a [CFFeatureCollection] in the
+#' `collection` field of the returned [CFDataset]. All data variables in such a
+#' resource belong to the collection, so no [CFVariable] instances are created.
+#' If the collection cannot be built from the resource, a warning is given and
+#' the resource is read as generic netCDF data.
+#'
 #' @param resource The name of the netCDF resource to open, either a local file
 #'   name or a remote URI.
 #' @param write `TRUE` if the file is to be opened for writing, `FALSE`
@@ -38,6 +45,24 @@ open_ncdf <- function(resource, write = FALSE) {
   # Read all netCDF groups recursively
   root <- .readGroup(ds, h, vector("integer"))
 
+  # Discrete sampling geometry: all data variables belong to the feature
+  # collection (CF 9.4), so no generic CF objects are built. If the collection
+  # cannot be built, the resource is read as generic netCDF data.
+  ft <- root$attribute("featureType")
+  if (!is.na(ft) && tolower(ft) %in% tolower(c("point", "timeSeries", "trajectory", "profile", "timeSeriesProfile", "trajectoryProfile"))) {
+    ds$collection <- tryCatch(CFFeatureCollection$new(root, ft),
+      error = function(e) {
+        warning("Could not read the discrete sampling geometry, reading as generic netCDF data: ",
+                conditionMessage(e), call. = FALSE)
+        NULL
+      })
+    if (!is.null(ds$collection)) {
+      ds$file_type <- "discrete sampling geometry"
+      ds$root <- root
+      return(ds)
+    }
+  }
+
   # Axes for all domain dimensions, from coordinate variables or discrete
   axes <- .buildAxes(root)
 
@@ -55,10 +80,7 @@ open_ncdf <- function(resource, write = FALSE) {
 
   if (is.null(l3bgrp <- root$subgroups[["level-3_binned_data"]])) {
     # Try to identify the type of the file
-    ds$file_type <- if (!is.na(ft <- root$attribute("featureType")) &&
-        ft %in% c("point", "timeSeries", "trajectory", "profile", "timeSeriesProfile", "trajectoryProfile"))
-      "discrete sampling geometry"
-    else if (!is.na(mip_era <- root$attribute("mip_era")))
+    ds$file_type <- if (!is.na(mip_era <- root$attribute("mip_era")))
       mip_era
     else if (!is.na(crd <- root$attribute("project_id")) && crd == "CORDEX")
       "CORDEX"

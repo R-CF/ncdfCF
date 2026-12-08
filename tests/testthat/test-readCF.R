@@ -1,36 +1,31 @@
 # Building axes from dimension ids in `open_ncdf()`.
 
-test_that("DSG: a dimension without coordinate variable becomes a discrete axis", {
+test_that("DSG: a glider file is read as a feature collection", {
   ds <- open_ncdf(.write_dsg())
-  row <- ds[["row"]]
-  expect_s3_class(row, "CFAxisDiscrete")
-  expect_equal(row$length, 5L)
+  fc <- ds$collection
+  expect_s3_class(fc, "CFFeatureCollection")
+  expect_equal(fc$featureType, "trajectory")
+  expect_equal(.lv(fc)$dimension, c("", "row"))
+  expect_equal(fc$size, c(1L, 5L), ignore_attr = TRUE)
 })
 
-test_that("DSG: string-length dimensions do not become axes", {
+test_that("DSG: no generic axes or variables are built", {
   ds <- open_ncdf(.write_dsg())
+  expect_length(ds$variables(), 0L)
+  expect_false(inherits(ds[["PRES"]], "CFVariable"))
   expect_false("TRAJECTORY_strlen" %in% ds$axis_names)
 })
 
-test_that("DSG: 1D data variables use the discrete axis", {
-  ds <- open_ncdf(.write_dsg())
-  expect_equal(.axis_names(ds[["PRES"]]), "row")
-  expect_equal(.axis_names(ds[["PRES_QC"]]), "row")
+test_that("DSG: ancillary variables are columns of the observations", {
+  dt <- open_ncdf(.write_dsg())$collection$data.table()
+  expect_equal(dt$PRES, as.numeric(1:5))
+  expect_equal(dt$PRES_QC, rep(1L, 5L))
+  expect_equal(dt$TIME_QC, rep(1L, 5L))
 })
 
-test_that("DSG: an ancillary variable of an auxiliary coordinate gets the discrete axis", {
-  ds <- open_ncdf(.write_dsg())
-  qc <- ds[["TIME_QC"]]
-  expect_s3_class(qc, "CFVariable")
-  expect_equal(.axis_names(qc), "row")
-  expect_equal(as.vector(qc$raw()), rep(1L, 5L))
-})
-
-test_that("DSG: a NC_CHAR data variable is read as strings on its domain axes", {
-  ds <- open_ncdf(.write_dsg())
-  tr <- ds[["TRAJECTORY"]]
-  expect_equal(.axis_names(tr), "row")
-  expect_equal(as.vector(tr$raw()), rep("fundy1", 5L))
+test_that("DSG: a NC_CHAR identifier is read as strings", {
+  dt <- open_ncdf(.write_dsg())$collection$data.table()
+  expect_equal(dt$TRAJECTORY, rep("fundy1", 5L))
 })
 
 test_that("A data variable on the dimension of a coordinate variable is not an axis", {
@@ -143,7 +138,7 @@ test_that("A scalar ancillary variable has no axes", {
 })
 
 test_that("raw() of a 1D variable has the axis coordinates as names", {
-  ds <- open_ncdf(.write_dsg())
+  ds <- open_ncdf(.write_dsg(NULL))
   expect_equal(names(ds[["PRES"]]$raw()), as.character(1:5))
 })
 

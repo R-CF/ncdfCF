@@ -476,8 +476,8 @@ in the \code{...} argument, a name "location_#" will be used, with the #
 replaced by the ordinal number of the vector element.}
       \item{\code{.as_table}}{Logical to flag if the results should be \code{CFVariable}
 instances (\code{FALSE}, default) or a single \code{data.table} (\code{TRUE}). If
-\code{TRUE}, all \code{...} arguments must have the same number of elements, use
-the same axes and the \code{data.table} package must be installed.}
+\code{TRUE}, all \code{...} arguments must have the same number of elements and
+use the same axes.}
     }
     \if{html}{\out{</div>}}
   }
@@ -707,8 +707,7 @@ package needs to be installed for this method to work.
 \if{latex}{\out{\hypertarget{method-CFVariable-data.table}{}}}
 \subsection{\code{CFVariable$data.table()}}{
   Retrieve the data variable in the object in the form of a
-\code{data.table}. The \code{data.table} package needs to be installed for this
-method to work.
+\code{data.table}.
 
 The attributes associated with this data variable will be mostly lost.
 If present, attributes 'long_name' and 'units' are attached to the

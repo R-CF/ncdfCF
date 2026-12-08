@@ -1,5 +1,5 @@
 ---
-title: "4. Troubleshooting"
+title: "5. Troubleshooting"
 output:
   html_document:
     toc: true
@@ -8,7 +8,7 @@ output:
       smooth_scroll: false
     toc_depth: 2
 vignette: >
-  %\VignetteIndexEntry{4. Troubleshooting}
+  %\VignetteIndexEntry{5. Troubleshooting}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
 editor_options: 

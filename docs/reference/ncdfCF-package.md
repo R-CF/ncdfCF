@@ -105,6 +105,9 @@ you need to access netCDF data from a file or an online resource.
 - `hierarchy()`: Prints the group hierarchy in the data set to the
   console.
 
+- `geozarr()`: (requires the `geozarr` package) Convert the entire data
+  set to a Zarr store, using GeoZarr conventions.
+
 ***S3 methods for CFDataset***
 
 - [`names()`](https://rdrr.io/r/base/names.html): Vector of names of the
@@ -168,21 +171,24 @@ data, with different selection methods.
   longitude); multiple profiles can be extracted in a single call.
 
 - [`raw()`](https://rdrr.io/r/base/raw.html): The array of data values
-  from the data object as read from the netCDF resource.
+  from the data variable as read from the netCDF resource.
 
 - [`array()`](https://rdrr.io/r/base/array.html): The array of data
-  values from the data object, oriented in the standard R arrangement.
+  values from the data variable, oriented in the standard R arrangement.
 
 - `terra()`: (requires the `terra` package) The data values from the
-  data object as a
+  data variable as a
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
   (2 or 3 dimensions) or
   [`terra::SpatRasterDataset`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
   (4 dimensions), with all relevant properties set.
 
-- `data.table()`: (requires the `data.table` package) The data values
-  from the data object as a `data.table` where every row consists of the
-  permutation of the axis values and a final data value.
+- `data.table()`: The data values from the data variable as a
+  `data.table` where every row consists of the permutation of the axis
+  coordinates and a final data value.
+
+- `write_geozarr()`: (requires the `geozarr` package) Copy the data
+  variable to a group in a Zarr store, using GeoZarr conventions.
 
 ***New data variables***
 
