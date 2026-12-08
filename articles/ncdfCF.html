@@ -9,7 +9,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Using ncdfCF">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Using ncdfCF">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ncdfCF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +37,8 @@
 <li><a class="dropdown-item" href="../articles/31_Creating.html">1. Creating new data sets and variables</a></li>
     <li><a class="dropdown-item" href="../articles/32_R-CF.html">2. R and CF Metadata Conventions</a></li>
     <li><a class="dropdown-item" href="../articles/33_Exporting_data.html">3. Exporting data</a></li>
-    <li><a class="dropdown-item" href="../articles/34_Troubleshooting.html">4. Troubleshooting</a></li>
+    <li><a class="dropdown-item" href="../articles/34_Discrete_sampling_geometries.html">4. Discrete sampling geometries</a></li>
+    <li><a class="dropdown-item" href="../articles/35_Troubleshooting.html">5. Troubleshooting</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -62,7 +64,7 @@
       <h1>Using ncdfCF</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/R-CF/ncdfCF/blob/v0.9.0/vignettes/ncdfCF.Rmd" class="external-link"><code>vignettes/ncdfCF.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/R-CF/ncdfCF/blob/main/vignettes/ncdfCF.Rmd" class="external-link"><code>vignettes/ncdfCF.Rmd</code></a></small>
       <div class="d-none name"><code>ncdfCF.Rmd</code></div>
     </div>
 
@@ -236,9 +238,9 @@ straightforward:</p>
 <span><span class="co">#&gt;  tp   Total precipitation   m     NC_DOUBLE longitude, latitude, time</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attributes:</span></span>
-<span><span class="co">#&gt;  name        type    length value                             </span></span>
-<span><span class="co">#&gt;  Conventions NC_CHAR  6     CF-1.6                            </span></span>
-<span><span class="co">#&gt;  history     NC_CHAR 34     Attributes simplified for example.</span></span>
+<span><span class="co">#&gt;  name        type    length value                         </span></span>
+<span><span class="co">#&gt;  Conventions NC_CHAR  6     CF-1.6                        </span></span>
+<span><span class="co">#&gt;  history     NC_CHAR 34     Attributes simplified for e...</span></span>
 <span>  </span>
 <span><span class="co"># Variables can be accessed through standard list-type extraction syntax</span></span>
 <span><span class="op">(</span><span class="va">t2m</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">[[</span><span class="st">"t2m"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>

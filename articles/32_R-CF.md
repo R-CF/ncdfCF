@@ -640,4 +640,6 @@ Not implemented.
 
 #### 9. Discrete sampling geometries
 
-Not implemented.
+Discrete sampling geometries can be read. All six *feature types* are
+supported, for all four storage modes. Internally, they are all
+implemented through a single interface.

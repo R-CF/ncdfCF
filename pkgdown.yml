@@ -5,9 +5,10 @@ articles:
   articles/31_Creating: 31_Creating.html
   articles/32_R-CF: 32_R-CF.html
   articles/33_Exporting_data: 33_Exporting_data.html
-  articles/34_Troubleshooting: 34_Troubleshooting.html
+  articles/34_Discrete_sampling_geometries: 34_Discrete_sampling_geometries.html
+  articles/35_Troubleshooting: 35_Troubleshooting.html
   ncdfCF: ncdfCF.html
-last_built: 2026-11-24T17:22Z
+last_built: 2026-12-08T17:13Z
 urls:
   reference: https://r-cf.github.io/ncdfCF/reference
   article: https://r-cf.github.io/ncdfCF/articles

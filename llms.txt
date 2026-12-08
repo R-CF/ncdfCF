@@ -37,9 +37,9 @@ fn <- system.file("extdata", "ERA5land_Rwanda_20160101.nc", package = "ncdfCF")
 #>  tp   Total precipitation   m     NC_DOUBLE longitude, latitude, time
 #> 
 #> Attributes:
-#>  name        type    length value                             
-#>  Conventions NC_CHAR  6     CF-1.6                            
-#>  history     NC_CHAR 34     Attributes simplified for example.
+#>  name        type    length value                         
+#>  Conventions NC_CHAR  6     CF-1.6                        
+#>  history     NC_CHAR 34     Attributes simplified for e...
 ```
 
 You can convert a suitable R object into a `CFVariable` instance quite
@@ -64,7 +64,7 @@ dimnames(arr) <- list(lat = c(45, 44, 43, 42, 41, 40), lon = c(0, 1, 2, 3, 4),
 (obj <- as_CF("a_new_CF_object", arr))
 #> <Variable> a_new_CF_object 
 #> 
-#> Values: [-2.616296 ... 2.40038] 
+#> Values: [-2.264847 ... 2.230441] 
 #>     NA: 0 (0.0%)
 #> 
 #> Axes:
@@ -74,8 +74,8 @@ dimnames(arr) <- list(lat = c(45, 44, 43, 42, 41, 40), lon = c(0, 1, 2, 3, 4),
 #>  T    time 4      [2025-07-01 ... 2025-07-04] days since 1970-01-01T00:00:00
 #> 
 #> Attributes:
-#>  name         type      length value             
-#>  actual_range NC_DOUBLE 2      -2.616296, 2.40038
+#>  name         type      length value              
+#>  actual_range NC_DOUBLE 2      -2.264847, 2.230441
 
 # Axes are of a specific type and have basic attributes set
 obj$axes[["lat"]]
@@ -136,8 +136,6 @@ features:
 ##### CF Metadata Conventions
 
 - Cell methods.
-- Support for discrete sampling geometries.
-- Compliance with CMIP5 / CMIP6 requirements.
 
 ## Installation
 
@@ -256,6 +254,21 @@ resource or exported to some other format.
 
   Create a plot object for a `CFVariable`
 
+### Discrete sampling geometries
+
+Observations at stations, along trajectories and in profiles are stored
+as discrete sampling geometries. A data set with a `featureType`
+attribute gives access to its features through a feature collection,
+which holds the features and variables of the data set. See the article
+“Discrete sampling geometries” for details.
+
+- [`CFFeatureCollection`](https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.md)
+  : Collection of features in a discrete sampling geometry
+- [`CFFeature`](https://r-cf.github.io/ncdfCF/reference/CFFeature.md) :
+  A feature in a discrete sampling geometry
+- [`CFFeatureVariable`](https://r-cf.github.io/ncdfCF/reference/CFFeatureVariable.md)
+  : A variable in a discrete sampling geometry
+
 ### Axes
 
 The shape of a data variable is described by the set of axes that it
@@ -356,6 +369,8 @@ Assorted other functions.
   Conventions](https://r-cf.github.io/ncdfCF/articles/32_R-CF.md):
 - [3. Exporting
   data](https://r-cf.github.io/ncdfCF/articles/33_Exporting_data.md):
-- [4.
-  Troubleshooting](https://r-cf.github.io/ncdfCF/articles/34_Troubleshooting.md):
+- [4. Discrete sampling
+  geometries](https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.md):
+- [5.
+  Troubleshooting](https://r-cf.github.io/ncdfCF/articles/35_Troubleshooting.md):
 - [Using ncdfCF](https://r-cf.github.io/ncdfCF/articles/ncdfCF.md):

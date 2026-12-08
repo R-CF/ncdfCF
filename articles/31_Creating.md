@@ -19,9 +19,9 @@ library(ncdfCF)
 #> Has groups : FALSE 
 #> 
 #> Attributes:
-#>  name        type    length value                                            
-#>  Conventions NC_CHAR  7     CF-1.13                                          
-#>  history     NC_CHAR 49     2026-11-24T17:22:38Z ncdfCF 0.9.0: Newly created.
+#>  name        type    length value                         
+#>  Conventions NC_CHAR  7     CF-1.13                       
+#>  history     NC_CHAR 54     2026-12-08T17:13:21Z ncdfCF...
 ```
 
 The data set is created in memory (`Resource : (virtual)`) and you can

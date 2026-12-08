@@ -5,7 +5,8 @@
 <url><loc>https://r-cf.github.io/ncdfCF/articles/31_Creating.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/articles/32_R-CF.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/articles/33_Exporting_data.html</loc></url>
-<url><loc>https://r-cf.github.io/ncdfCF/articles/34_Troubleshooting.html</loc></url>
+<url><loc>https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html</loc></url>
+<url><loc>https://r-cf.github.io/ncdfCF/articles/35_Troubleshooting.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/articles/index.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/articles/ncdfCF.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/authors.html</loc></url>
@@ -24,6 +25,9 @@
 <url><loc>https://r-cf.github.io/ncdfCF/reference/CFCellMeasure.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/reference/CFData.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/reference/CFDataset.html</loc></url>
+<url><loc>https://r-cf.github.io/ncdfCF/reference/CFFeature.html</loc></url>
+<url><loc>https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.html</loc></url>
+<url><loc>https://r-cf.github.io/ncdfCF/reference/CFFeatureVariable.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/reference/CFGridMapping.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/reference/CFGroup.html</loc></url>
 <url><loc>https://r-cf.github.io/ncdfCF/reference/CFLabel.html</loc></url>

@@ -1,0 +1,10 @@
+/* Space between a figure (with its caption) and the text that follows.
+   pkgdown renders a captioned image as <div class="float"> containing the
+   image and <div class="figcaption">. */
+div.float {
+  margin-bottom: 1.75rem;
+}
+
+div.float > .figcaption {
+  margin-top: 0.5rem;
+}

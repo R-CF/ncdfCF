@@ -93,6 +93,21 @@ resource or exported to some other format.
 
   Create a plot object for a `CFVariable`
 
+### Discrete sampling geometries
+
+Observations at stations, along trajectories and in profiles are stored
+as discrete sampling geometries. A data set with a `featureType`
+attribute gives access to its features through a feature collection,
+which holds the features and variables of the data set. See the article
+“Discrete sampling geometries” for details.
+
+- [`CFFeatureCollection`](https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.md)
+  : Collection of features in a discrete sampling geometry
+- [`CFFeature`](https://r-cf.github.io/ncdfCF/reference/CFFeature.md) :
+  A feature in a discrete sampling geometry
+- [`CFFeatureVariable`](https://r-cf.github.io/ncdfCF/reference/CFFeatureVariable.md)
+  : A variable in a discrete sampling geometry
+
 ### Axes
 
 The shape of a data variable is described by the set of axes that it

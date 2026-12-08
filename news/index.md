@@ -1,5 +1,25 @@
 # Changelog
 
+## ncdfCF (development version)
+
+##### Conventions
+
+- Discrete sampling geometries can be read. All six *feature types* are
+  supported, for all four storage modes.
+
+##### API
+
+- DSG support is provided through three new classes:
+  `CFFeatureCollection`, `CFFeature` and `CFFeatureVariable`. A [new
+  article](https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html)
+  on the topic explains the logical model of the underlying CF structure
+  and `ncdfCF` implementation in detail.
+
+##### Code
+
+- Package `data.table` is imported, rather than suggested as before, to
+  support the DSG functionality.
+
 ## ncdfCF 0.9.0
 
 CRAN release: 2026-11-24

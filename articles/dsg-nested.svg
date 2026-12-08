@@ -1,0 +1,86 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 360' width='680' height='360'><defs><marker id='arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#333333'/></marker></defs><rect width='680' height='360' fill='white'/><text x='20' y='62' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#0072b2'>station</text>
+<text x='198' y='62' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' font-style='italic' fill='#666666'>level 1</text>
+<rect x='20' y='70' width='178' height='20' rx='0' fill='#0072b2' stroke='#0072b2' stroke-width='1'/>
+<text x='26' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>station_id</text>
+<text x='110' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>lon</text>
+<text x='154' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>lat</text>
+<rect x='20' y='90' width='178' height='20' rx='0' fill='#f3d2b8' stroke='#0072b2' stroke-width='0.8'/>
+<text x='26' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>M1</text>
+<text x='110' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>3.20</text>
+<text x='154' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>41.80</text>
+<rect x='20' y='110' width='178' height='20' rx='0' fill='#d1e6f1' stroke='#0072b2' stroke-width='0.8'/>
+<text x='26' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>M2</text>
+<text x='110' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>3.45</text>
+<text x='154' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>41.95</text>
+<rect x='20' y='90' width='178' height='20' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<text x='240' y='62' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#9c6c00'>profile</text>
+<text x='474' y='62' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' font-style='italic' fill='#666666'>level 2</text>
+<rect x='240' y='70' width='234' height='20' rx='0' fill='#9c6c00' stroke='#9c6c00' stroke-width='1'/>
+<text x='246' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>station</text>
+<text x='310' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>profile_id</text>
+<text x='394' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>time</text>
+<rect x='240' y='90' width='234' height='20' rx='0' fill='#f3d2b8' stroke='#9c6c00' stroke-width='0.8'/>
+<text x='246' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>M1</text>
+<text x='310' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>101</text>
+<text x='394' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-01</text>
+<rect x='240' y='110' width='234' height='20' rx='0' fill='#faeed1' stroke='#9c6c00' stroke-width='0.8'/>
+<text x='246' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>M2</text>
+<text x='310' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>102</text>
+<text x='394' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-01</text>
+<rect x='240' y='130' width='234' height='20' rx='0' fill='#f3d2b8' stroke='#9c6c00' stroke-width='0.8'/>
+<text x='246' y='144' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>M1</text>
+<text x='310' y='144' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>103</text>
+<text x='394' y='144' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-02</text>
+<rect x='240' y='90' width='234' height='20' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<rect x='240' y='130' width='234' height='20' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<text x='510' y='62' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#008561'>obs</text>
+<text x='666' y='62' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' font-style='italic' fill='#666666'>level 3</text>
+<rect x='510' y='70' width='156' height='20' rx='0' fill='#008561' stroke='#008561' stroke-width='1'/>
+<text x='516' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>profile</text>
+<text x='574' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>depth</text>
+<text x='626' y='84' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>temp</text>
+<rect x='510' y='90' width='156' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>101</text>
+<text x='574' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>0</text>
+<text x='626' y='104' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>24.1</text>
+<rect x='510' y='110' width='156' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>101</text>
+<text x='574' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>10</text>
+<text x='626' y='124' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>21.3</text>
+<rect x='510' y='130' width='156' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='144' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>101</text>
+<text x='574' y='144' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>20</text>
+<text x='626' y='144' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>17.8</text>
+<rect x='510' y='150' width='156' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='164' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>102</text>
+<text x='574' y='164' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>0</text>
+<text x='626' y='164' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>24.6</text>
+<rect x='510' y='170' width='156' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='184' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>102</text>
+<text x='574' y='184' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>10</text>
+<text x='626' y='184' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>22.0</text>
+<rect x='510' y='190' width='156' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='204' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>102</text>
+<text x='574' y='204' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>20</text>
+<text x='626' y='204' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>18.4</text>
+<rect x='510' y='210' width='156' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='224' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>103</text>
+<text x='574' y='224' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>0</text>
+<text x='626' y='224' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>24.4</text>
+<rect x='510' y='230' width='156' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='516' y='244' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>103</text>
+<text x='574' y='244' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>10</text>
+<text x='626' y='244' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>21.1</text>
+<rect x='510' y='90' width='156' height='60' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<rect x='510' y='210' width='156' height='40' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<path d='M198,100.0 C217.5,100.0 217.5,100.0 237,100.0' stroke='#c05500' stroke-width='1.3' fill='none' marker-end='url(#arrow)'/>
+<path d='M198,100.0 C217.5,100.0 217.5,140.0 237,140.0' stroke='#c05500' stroke-width='1.3' fill='none' marker-end='url(#arrow)'/>
+<path d='M474,100.0 C490.5,100.0 490.5,120.0 507,120.0' stroke='#c05500' stroke-width='1.3' fill='none' marker-end='url(#arrow)'/>
+<path d='M474,140.0 C490.5,140.0 490.5,230.0 507,230.0' stroke='#c05500' stroke-width='1.3' fill='none' marker-end='url(#arrow)'/>
+<text x='20' y='274' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='italic' fill='#555555'>Links: profiles refer to their station through the index variable station_index;</text>
+<text x='20' y='288' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='italic' fill='#555555'>observations refer to their profile through the count variable row_size.</text>
+<text x='20' y='24' font-family='Helvetica, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>Collection (featureType = timeSeriesProfile)</text>
+<rect x='20' y='298' width='640' height='58' rx='6' fill='#ffffff' stroke='#c05500' stroke-width='1.4'/>
+<text x='32' y='318' font-family='Helvetica, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='bold' font-style='normal' fill='#c05500'>feature M1 (featureType timeSeriesProfile, level 1)</text>
+<text x='32' y='334' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>= station M1 + its profiles 101 and 103 + their 5 observations.</text>
+<text x='32' y='348' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>Profile 103 is a feature too (featureType profile, level 2), with parent M1.</text></svg>

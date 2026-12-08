@@ -155,9 +155,9 @@ fn <- system.file("extdata", "ERA5land_Rwanda_20160101.nc", package = "ncdfCF")
 #>  tp   Total precipitation   m     NC_DOUBLE longitude, latitude, time
 #> 
 #> Attributes:
-#>  name        type    length value                             
-#>  Conventions NC_CHAR  6     CF-1.6                            
-#>  history     NC_CHAR 34     Attributes simplified for example.
+#>  name        type    length value                         
+#>  Conventions NC_CHAR  6     CF-1.6                        
+#>  history     NC_CHAR 34     Attributes simplified for e...
   
 # Variables can be accessed through standard list-type extraction syntax
 (t2m <- ds[["t2m"]])

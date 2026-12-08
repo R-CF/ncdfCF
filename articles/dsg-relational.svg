@@ -1,0 +1,78 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 330' width='680' height='330'><defs><marker id='arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#333333'/></marker></defs><rect width='680' height='330' fill='white'/><text x='20' y='52' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#0072b2'>station</text>
+<text x='258' y='52' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' font-style='italic' fill='#666666'>instance dimension</text>
+<rect x='20' y='60' width='238' height='20' rx='0' fill='#0072b2' stroke='#0072b2' stroke-width='1'/>
+<text x='26' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>station_id</text>
+<text x='114' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>lon</text>
+<text x='164' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>lat</text>
+<text x='220' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>alt</text>
+<rect x='20' y='80' width='238' height='20' rx='0' fill='#d1e6f1' stroke='#0072b2' stroke-width='0.8'/>
+<text x='26' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT01</text>
+<text x='114' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>0.62</text>
+<text x='164' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>41.62</text>
+<text x='220' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>155</text>
+<rect x='20' y='100' width='238' height='20' rx='0' fill='#f3d2b8' stroke='#0072b2' stroke-width='0.8'/>
+<text x='26' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT02</text>
+<text x='114' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2.82</text>
+<text x='164' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>41.98</text>
+<text x='220' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>76</text>
+<rect x='20' y='120' width='238' height='20' rx='0' fill='#d1e6f1' stroke='#0072b2' stroke-width='0.8'/>
+<text x='26' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT03</text>
+<text x='114' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>1.25</text>
+<text x='164' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>41.12</text>
+<text x='220' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>68</text>
+<rect x='20' y='100' width='238' height='20' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<text x='420' y='52' font-family='Helvetica, Arial, sans-serif' font-size='13' text-anchor='start' font-weight='bold' font-style='normal' fill='#008561'>obs</text>
+<text x='660' y='52' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' font-style='italic' fill='#666666'>sample dimension</text>
+<rect x='420' y='60' width='240' height='20' rx='0' fill='#008561' stroke='#008561' stroke-width='1'/>
+<text x='426' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>station</text>
+<text x='510' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>time</text>
+<text x='606' y='74' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='bold' font-style='normal' fill='white'>tas</text>
+<rect x='420' y='80' width='240' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT01</text>
+<text x='510' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-01</text>
+<text x='606' y='94' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>27.1</text>
+<rect x='420' y='100' width='240' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT01</text>
+<text x='510' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-02</text>
+<text x='606' y='114' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>28.4</text>
+<rect x='420' y='120' width='240' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT01</text>
+<text x='510' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-03</text>
+<text x='606' y='134' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>29.0</text>
+<rect x='420' y='140' width='240' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='154' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT02</text>
+<text x='510' y='154' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-01</text>
+<text x='606' y='154' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>25.3</text>
+<rect x='420' y='160' width='240' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='174' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT02</text>
+<text x='510' y='174' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-02</text>
+<text x='606' y='174' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>26.0</text>
+<rect x='420' y='180' width='240' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='194' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT02</text>
+<text x='510' y='194' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-03</text>
+<text x='606' y='194' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>26.8</text>
+<rect x='420' y='200' width='240' height='20' rx='0' fill='#f3d2b8' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='214' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT02</text>
+<text x='510' y='214' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-04</text>
+<text x='606' y='214' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>27.5</text>
+<rect x='420' y='220' width='240' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='234' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT03</text>
+<text x='510' y='234' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-03</text>
+<text x='606' y='234' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>26.1</text>
+<rect x='420' y='240' width='240' height='20' rx='0' fill='#d1eee6' stroke='#008561' stroke-width='0.8'/>
+<text x='426' y='254' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>CAT03</text>
+<text x='510' y='254' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>2024-07-04</text>
+<text x='606' y='254' font-family='Menlo, Consolas, monospace' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>26.9</text>
+<rect x='420' y='140' width='240' height='80' rx='0' fill='none' stroke='#c05500' stroke-width='2.2'/>
+<path d='M258,110.0 C330,110.0 340,180.0 412,180.0' stroke='#c05500' stroke-width='1.6' fill='none' marker-end='url(#arrow)'/>
+<path d='M416,141.0 L410,141.0 L410,219.0 L416,219.0' stroke='#c05500' stroke-width='1.4' fill='none'/>
+<text x='335' y='96.0' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' font-style='normal' fill='#c05500'>key: count or</text>
+<text x='335' y='109.0' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' font-style='normal' fill='#c05500'>index variable</text>
+<text x='20' y='164' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#0072b2'>instance variables: identifier (cf_role),</text>
+<text x='20' y='178' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#0072b2'>coordinates and other variables of the station</text>
+<text x='420' y='282' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#008561'>element coordinate and data variables</text>
+<rect x='20' y='238' width='300' height='56' rx='6' fill='#ffffff' stroke='#c05500' stroke-width='1.4'/>
+<text x='32' y='258' font-family='Helvetica, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='bold' font-style='normal' fill='#c05500'>feature CAT02</text>
+<text x='32' y='274' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>= 1 row of the instance table</text>
+<text x='32' y='287' font-family='Helvetica, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' font-style='normal' fill='#333333'>+ the 4 rows of the element table that refer to it</text>
+<text x='20' y='22' font-family='Helvetica, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' font-style='normal' fill='#333333'>Collection (featureType = timeSeries)</text></svg>

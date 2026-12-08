@@ -319,9 +319,13 @@ new group to the netCDF resource, but only if it is open for writing.
 
 #### Usage
 
-    NCGroup$create_group(CFgroup)
+    NCGroup$create_group(name, CFgroup)
 
 #### Arguments
+
+- `name`:
+
+  Character string with the name of the sub-group to create.
 
 - `CFgroup`:
 
