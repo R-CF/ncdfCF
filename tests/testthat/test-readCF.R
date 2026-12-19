@@ -2,7 +2,7 @@
 
 test_that("DSG: a glider file is read as a feature collection", {
   ds <- open_ncdf(.write_dsg())
-  fc <- ds$collection
+  fc <- ds$collection[[1L]]
   expect_s3_class(fc, "CFFeatureCollection")
   expect_equal(fc$featureType, "trajectory")
   expect_equal(.lv(fc)$dimension, c("", "row"))
@@ -17,14 +17,14 @@ test_that("DSG: no generic axes or variables are built", {
 })
 
 test_that("DSG: ancillary variables are columns of the observations", {
-  dt <- open_ncdf(.write_dsg())$collection$data.table()
+  dt <- open_ncdf(.write_dsg())$collection[[1L]]$data.table()
   expect_equal(dt$PRES, as.numeric(1:5))
   expect_equal(dt$PRES_QC, rep(1L, 5L))
   expect_equal(dt$TIME_QC, rep(1L, 5L))
 })
 
 test_that("DSG: a NC_CHAR identifier is read as strings", {
-  dt <- open_ncdf(.write_dsg())$collection$data.table()
+  dt <- open_ncdf(.write_dsg())$collection[[1L]]$data.table()
   expect_equal(dt$TRAJECTORY, rep("fundy1", 5L))
 })
 

@@ -87,8 +87,9 @@ the "standard_name" attribute, or return all objects that have such the
 \item \code{has_subgroups()}: Indicates if the data set has subgroups below the root
 group.
 \item \code{hierarchy()}: Prints the group hierarchy in the data set to the console.
-\item \code{geozarr()}: (requires the \code{geozarr} package) Convert the entire data set
-to a Zarr store, using GeoZarr conventions.
+\item \code{zarr()}: Convert the entire data set to a Zarr store, using GeoZarr
+conventions (requires the \code{geozarr} package) or, for a discrete sampling
+geometry, the \code{table} convention (requires the \code{zarr.conventions} package).
 }
 
 \emph{\strong{S3 methods for CFDataset}}

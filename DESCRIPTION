@@ -73,7 +73,10 @@ Suggests:
     testthat (>= 3.0.0),
     units,
     xml2,
-    zarr (>= 1.0.1)
+    zarr (>= 1.0.2),
+    zarr.conventions
+Remotes:
+    R-CF/zarr.conventions
 VignetteBuilder: knitr
 Depends: 
     R (>= 4.4)

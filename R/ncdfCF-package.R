@@ -79,8 +79,9 @@
 #' * `has_subgroups()`: Indicates if the data set has subgroups below the root
 #' group.
 #' * `hierarchy()`: Prints the group hierarchy in the data set to the console.
-#' * `geozarr()`: (requires the `geozarr` package) Convert the entire data set
-#' to a Zarr store, using GeoZarr conventions.
+#' * `zarr()`: Convert the entire data set to a Zarr store, using GeoZarr
+#' conventions (requires the `geozarr` package) or, for a discrete sampling
+#' geometry, the `table` convention (requires the `zarr.conventions` package).
 #'
 #' ***S3 methods for CFDataset***
 #'

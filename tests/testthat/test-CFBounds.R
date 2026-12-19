@@ -92,7 +92,7 @@ test_that("Bounds of longitude and latitude are written to Zarr in degrees", {
          atts = list(units = "degrees_east")),
     list(name = "lat", type = "NC_DOUBLE", dims = "lat", data = c(40, 50), atts = list(units = "degrees_north")),
     list(name = "v", type = "NC_FLOAT", dims = c("lon", "lat"), data = array(1:80, c(40, 2)))))
-  z <- open_ncdf(fn)$geozarr()
+  z <- open_ncdf(fn)$zarr()
   b <- z$get_node("/coordinates/lon_bounds")
   expect_false(is.null(b))
   expect_equal(b$attributes$units, "degree")

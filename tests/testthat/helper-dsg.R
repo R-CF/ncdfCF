@@ -18,7 +18,8 @@
     RNetCDF::var.def.nc(nc, v$name, v$type, if (is.null(v$dims)) NA else v$dims)
     for (a in names(v$atts)) {
       val <- v$atts[[a]]
-      RNetCDF::att.put.nc(nc, v$name, a, if (is.character(val)) "NC_CHAR" else v$type, val)
+      type <- if (is.character(val)) "NC_CHAR" else if (is.null(attr(val, "nc_type"))) v$type else attr(val, "nc_type")
+      RNetCDF::att.put.nc(nc, v$name, a, type, as.vector(val))
     }
     if (!is.null(v$data)) RNetCDF::var.put.nc(nc, v$name, v$data)
   }
@@ -74,6 +75,29 @@
     .dv("temp", "obs", c(11, 12, 21, 22, 23, 31), coordinates = "time lat lon"),
     .dv("rh", "obs", c(50, 51, 60, 61, 62, 70), coordinates = "time lat lon")
   ), feature_type)
+}
+
+# timeSeries, contiguous ragged, with a variety of netCDF data types, packed
+# data, missing values and a valid range: 2 stations, 5 observations. Packed
+# value -999 in "temp" is missing, as is the value 150 in "rh" which is outside
+# its valid range. Unsigned 32-bit integers are read as double.
+.dsg_ts_encoded <- function() {
+  .write_dsg_nc(c(station = 2L, obs = 5L), list(
+    .dv("station_id", "station", c("A", "B"), type = "NC_STRING", cf_role = "timeseries_id"),
+    .dv("lon", "station", c(10.5, 11.5), type = "NC_FLOAT", units = "degrees_east", standard_name = "longitude"),
+    .dv("lat", "station", c(40.5, 41.5), type = "NC_FLOAT", units = "degrees_north", standard_name = "latitude"),
+    .dv("flag", "station", c(1L, 2L), type = "NC_BYTE", `_FillValue` = -127L, long_name = "Station flag"),
+    .dv("row_size", "station", c(3L, 2L), type = "NC_INT", sample_dimension = "obs", long_name = "Observations"),
+    .dv("time", "obs", c(1L, 2L, 3L, 1L, 2L), type = "NC_INT", units = "days since 2000-01-01",
+        calendar = "noleap", standard_name = "time", axis = "T"),
+    .dv("temp", "obs", c(105L, 110L, -999L, 200L, 210L), type = "NC_SHORT",
+        scale_factor = structure(0.1, nc_type = "NC_FLOAT"), add_offset = structure(0, nc_type = "NC_FLOAT"),
+        `_FillValue` = -999L, units = "degC", description = "Air temperature", coordinates = "time lat lon"),
+    .dv("rh", "obs", c(50, 60, 70, 80, 150), type = "NC_FLOAT", valid_min = 0, valid_max = 100,
+        `_FillValue` = -1, units = "%", `_ChunkSizes` = 5L, coordinates = "time lat lon"),
+    .dv("n", "obs", c(1, 2, 3, 4, 5), type = "NC_UINT", coordinates = "time lat lon"),
+    .dv("q", "obs", 1:5, type = "NC_USHORT", coordinates = "time lat lon")
+  ), "timeSeries")
 }
 
 # timeSeries, indexed ragged: 3 stations, 6 observations in time order
@@ -172,3 +196,50 @@
 # The internal level table of a collection: dimension, rows, link
 # (storage representation), identifier, coordinates and variables per level.
 .lv <- function(fc) .private(fc)$level_table()
+
+# timeSeries with two collections: two stations with 3 observations in a
+# contiguous ragged array, and two buoys with 4 observations in an indexed
+# ragged array
+.dsg_ts_two <- function() {
+  .write_dsg_nc(c(station = 2L, obs = 3L, buoy = 2L, bobs = 4L), list(
+    .dv("station_id", "station", c("A", "B"), type = "NC_STRING", cf_role = "timeseries_id"),
+    .lon("station", c(10, 11)), .lat("station", c(40, 41)),
+    .dv("row_size", "station", c(2L, 1L), type = "NC_INT", sample_dimension = "obs"),
+    .tm("obs", c(1, 2, 1)),
+    .dv("temp", "obs", c(11, 12, 21), coordinates = "time lat lon"),
+    .dv("buoy_id", "buoy", c("X", "Y"), type = "NC_STRING", cf_role = "timeseries_id"),
+    .dv("blon", "buoy", c(-20, -21), units = "degrees_east", standard_name = "longitude"),
+    .dv("blat", "buoy", c(30, 31), units = "degrees_north", standard_name = "latitude"),
+    .dv("buoy_index", "bobs", c(0L, 1L, 0L, 1L), type = "NC_INT", instance_dimension = "buoy"),
+    .dv("btime", "bobs", c(1, 1, 2, 2), units = "days since 2000-01-01", standard_name = "time"),
+    .dv("wave", "bobs", c(1.1, 2.1, 1.2, 2.2), coordinates = "btime blat blon")
+  ), "timeSeries")
+}
+
+# trajectory with two collections, each a single trajectory with scalar
+# instance variables that are referenced from the coordinates attribute
+.dsg_traj_two_single <- function() {
+  .write_dsg_nc(c(obs1 = 3L, obs2 = 2L), list(
+    .dv("traj1", NULL, "glider-1", type = "NC_STRING", cf_role = "trajectory_id"),
+    .dv("time1", "obs1", c(1, 2, 3), units = "days since 2000-01-01", standard_name = "time"),
+    .dv("temp1", "obs1", c(11, 12, 13), coordinates = "time1 traj1"),
+    .dv("traj2", NULL, "glider-2", type = "NC_STRING", cf_role = "trajectory_id"),
+    .dv("time2", "obs2", c(1, 2), units = "days since 2000-01-01", standard_name = "time"),
+    .dv("temp2", "obs2", c(21, 22), coordinates = "time2 traj2")
+  ), "trajectory")
+}
+
+# Write feature collection `fc` to a new Zarr store on disk with
+# `write_zarr()` and return the table, opened from the store.
+.zarr_table <- function(fc) {
+  fn <- tempfile(fileext = ".zarr")
+  fc$write_zarr(zarr::create_zarr(fn)$root)
+  zarr.conventions::zarr_convention_table$new(zarr::open_zarr(fn)$get_node(paste0("/", fc$name)))
+}
+
+# The attributes of column `nm` of table `tbl`, without those of the `table`
+# convention.
+.col_atts <- function(tbl, nm) {
+  atts <- tbl$column_node(nm)$attributes
+  atts[setdiff(names(atts), c("zarr_conventions", "type", "missing_value"))]
+}

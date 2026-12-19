@@ -110,7 +110,7 @@
 #' }
 aggregate_geozarr <- function(x, location, along = NULL, var = NULL, name = NULL, chunking = NULL,
                               external_coordinates = NULL, verbose = interactive()) {
-  .check_geozarr_package()
+  .check_package("geozarr")
 
   # Destination
   if (inherits(location, "zarr"))
@@ -196,7 +196,7 @@ aggregate_geozarr <- function(x, location, along = NULL, var = NULL, name = NULL
 #'   `FALSE`.
 #' @return `var`, invisibly.
 copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
-  .check_geozarr_package()
+  .check_package("geozarr")
 
   # Coordinate system of geozarr is (possibly) a superset of var so geozarr leads
   cs  <- geozarr$coordinate_system

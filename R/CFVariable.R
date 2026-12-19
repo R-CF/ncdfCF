@@ -1253,8 +1253,7 @@ CFVariable <- R6::R6Class("CFVariable",
     #'   package needs to be installed for this method to work.
     #' @return A `terra::SpatRaster` or `terra::SpatRasterDataset` instance.
     terra = function() {
-      if (!requireNamespace("terra", quietly = TRUE))
-        stop("Please install package 'terra' before using this functionality")
+      .check_package("terra")
 
       # Extent
       YX <- private$YXZT()[1L:2L]
@@ -1428,7 +1427,7 @@ CFVariable <- R6::R6Class("CFVariable",
     #'   be created in the Zarr store.
     #' @return Self, invisibly.
     write_geozarr = function(grp, external = "..", geolocation = "..") {
-      .check_geozarr_package()
+      .check_package("geozarr")
 
       # Create Zarr array metadata for the data variable
       # The data is not read here: it is streamed to the array further down

@@ -161,12 +161,14 @@ In a nested collection the two links between the tables each have their own repr
 
 ## DSG in `ncdfCF`
 
-When `open_ncdf()` opens a netCDF resource with a valid `featureType` global attribute, it reads the resource as a feature collection. All data variables in such a resource belong to the collection (CF requires it), so no `CFVariable` instances are created. The collection is available from the `collection` field of the `CFDataset`:
+When `open_ncdf()` opens a netCDF resource with a valid `featureType` global attribute, it reads the resource as a feature collection. All data variables in such a resource belong to the collection (CF requires it), so no `CFVariable` instances are created. The `collection` field of the `CFDataset` is a list of the collections in the resource, named after their instance dimension. Most resources hold a single collection:
 
 ```{r}
 ds <- open_ncdf(stations)
 ds
-ds$collection
+names(ds$collection)
+fc <- ds$collection$station
+fc
 ```
 
 Printing the collection shows its tables: the number of features and observations, the identifier of the features, and the coordinates and other variables of each table. Long lists of variables are shortened, with `...` between the first and the last names. A variable belongs to the table of its dimensions: `lon`, `lat` and `alt` are on the station dimension, `time` and `tas` on the observation dimension. A variable is a coordinate when it is named in the `coordinates` attribute of a data variable or has an `axis` attribute, so the station elevation `alt` is a coordinate of the stations. Count and index variables are part of the structure, not of the data, and are not listed.
@@ -193,9 +195,15 @@ ds[["CAT02"]]
 The collection itself has the same `find_by_name()` method, and lists all of its variables and its features with `variables()` and `features()`:
 
 ```{r}
-names(ds$collection$variables())
-names(ds$collection$features())
+names(fc$variables())
+names(fc$features())
 ```
+
+### Several collections in one resource
+
+A netCDF resource may hold more than one collection, as long as all collections are of the feature type of the resource. A file may, for instance, hold a network of weather stations and a set of buoys, each with its own instance dimension, identifiers and observations. `open_ncdf()` finds the collections from the dimensions that link the variables: the dimensions of a variable, and the dimensions linked by the count or index variable of a ragged array. Each set of linked dimensions is a collection, with its own tables and storage representation. A collection of a single feature has no instance dimension; it is named after the dimension of its observations and takes the scalar variables that its data variables refer to in their `coordinates` attribute.
+
+The `[[` operator searches the collections in turn, so variables and features are found by name without having to know their collection. Names of variables are unique in a netCDF resource, but the identifiers of features in different collections need not be: the first match is returned.
 
 A name that is neither a variable nor a feature falls through to the netCDF objects, as with any other data set. This gives access to the count and index variables, for instance:
 
@@ -210,15 +218,15 @@ ds[["row_size"]]
 Each table of the collection has its own method: `instances()`, `profiles()` (nested feature types only) and `observations()`. They return a `data.table`. The observation table has one row per observation, and the identifiers, coordinates and other variables of the station are repeated on each of its rows, so that the table is ready for analysis:
 
 ```{r}
-ds$collection$observations()
+fc$observations()
 ```
 
 The instance table lists the stations. Argument `vars` limits the variables of a table and argument `instances` selects features by their identifier. Method `data.table()` is a synonym for `observations()`, as with other `ncdfCF` objects, and the `size` field gives the number of rows in each table:
 
 ```{r}
-ds$collection$instances()
-ds$collection$observations(instances = c("CAT01", "CAT03"))
-ds$collection$size
+fc$instances()
+fc$observations(instances = c("CAT01", "CAT03"))
+fc$size
 ```
 
 Time is given as timestamps in the calendar of the time coordinate; see the section on time below.
@@ -228,7 +236,7 @@ Time is given as timestamps in the calendar of the time coordinate; see the sect
 The `extent` field lists the coordinates of the collection with their axis, table, range and units. Minimum and maximum are character strings, and timestamps for time coordinates.
 
 ```{r}
-ds$collection$extent
+fc$extent
 ```
 
 The axis is taken from the `axis` attribute of the coordinate or, when it is absent, from its `standard_name` or `positive` attributes. The station elevation `alt` has none of these, so it has no axis. Like any coordinate, it can still be used for subsetting by its name.
@@ -238,7 +246,7 @@ The axis is taken from the `axis` attribute of the coordinate or, when it is abs
 Method `subset()` selects the rows of a collection on the values of its coordinates. Each argument is a range of two values for one coordinate, named by the axis (`X`, `Y`, `Z` or `T`) or by the name of the coordinate. The range of a time coordinate may be given as timestamps. The result is a new collection; the original is not changed and no data is read.
 
 ```{r}
-w <- ds$collection$subset(X = c(0, 2))
+w <- fc$subset(X = c(0, 2))
 w
 w$observations()
 ```
@@ -246,20 +254,20 @@ w$observations()
 A range applies to the table of its coordinate. In a `timeSeries` the location is a property of the station, so a spatial range selects stations, as above. Time is a coordinate of the observations, so a time range selects observations, and stations without observations in the range drop out of the result:
 
 ```{r}
-ds$collection$subset(T = c("2024-07-03", "2024-07-04"))$observations()
+fc$subset(T = c("2024-07-03", "2024-07-04"))$observations()
 ```
 
 A coordinate without axis is selected by its name:
 
 ```{r}
-ds$collection$subset(alt = c(0, 100))$instances()
+fc$subset(alt = c(0, 100))$instances()
 ```
 
 In a `trajectory` the position is a coordinate of the observations, so the same spatial range selects observations along the track:
 
 ```{r}
 gl <- open_ncdf(glider)
-gl$collection$subset(X = c(2.11, 2.2))$observations()
+gl$collection$obs$subset(X = c(2.11, 2.2))$observations()
 ```
 
 Subsets can be chained, and `subset()` exists on features and variables too, with the same arguments. Ranges are inclusive.
@@ -282,7 +290,7 @@ In a nested collection a station has its profiles as features of its own, availa
 
 ```{r}
 mo <- open_ncdf(moorings)
-mo$collection
+mo$collection$station
 m1 <- mo[["M1"]]
 names(m1$features())
 m1$profiles()
@@ -339,10 +347,11 @@ The `time` field is `NULL` for variables without CF time units.
 
 ## Linkage to other `ncdfCF` objects
 
--   **`CFDataset`**: `open_ncdf()` returns a `CFDataset` as for any other netCDF resource. Its `file_type` is "discrete sampling geometry", its `collection` field holds the `CFFeatureCollection` and the `[[` operator finds variables and features of the collection. Global attributes remain available from the data set.
+-   **`CFDataset`**: `open_ncdf()` returns a `CFDataset` as for any other netCDF resource. Its `file_type` is "discrete sampling geometry", its `collection` field holds a named list of `CFFeatureCollection` instances and the `[[` operator finds variables and features of the collections. Global attributes remain available from the data set.
 -   **`CFObject`**: all three DSG classes inherit the name and attribute handling of `CFObject`.
 -   **`CFtime`**: time variables are managed by a `CFTime` instance, as with `CFAxisTime`, so all calendars of the CF Metadata Conventions are supported.
 -   **`data.table`**: data is extracted as a `data.table`, in the long format that suits observational data. Package `data.table` provides efficient grouping, joining and aggregation, for instance to compute daily means per station with `by = station_id`.
+-   **Zarr**: `CFDataset$zarr()` writes each collection to a Zarr store as a table with the `table` convention of package `zarr.conventions`, in a group named after the collection (e.g. "station") below the anchor group that holds the global attributes: one row per observation, one column per variable, with the values of the features and profiles repeated for their observations. The attributes of the data set and its variables are copied, except those that only describe the netCDF storage, such as `sample_dimension` or `_FillValue`. `CFFeatureCollection$write_zarr()` does the same for a subset of the collection.
 -   **NC objects**: the netCDF variables underneath the collection, including the count and index variables, are available through the `[[` operator as `NCVariable` instances.
 
 ## Non-conforming resources

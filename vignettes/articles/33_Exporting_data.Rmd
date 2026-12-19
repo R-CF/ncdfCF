@@ -79,7 +79,7 @@ st_as_stars(t2m)
 
 The [`zarr` package](https://cran.r-project.org/package=zarr) is a R-native implementation of the Zarr specification and the [`geozarr` package](https://cran.r-project.org/package=geozarr) implements the GeoZarr conventions. In combination they can ingest netCDF data while preserving the semantic meaning of the CF conventions, although in a different encoding. This package allows you to save an entire `CFDataset` or a single `CFVariable` to a Zarr store.
 ```{r zarr}
-z <- ds$geozarr()
+z <- ds$zarr()
 z
 z$hierarchy()
 ```
@@ -152,7 +152,7 @@ The `zarr` and `geozarr` packages do not fully support all CF constructs. The CF
 - All attributes are exported, including global attributes and group attributes. Attributes that contain structural information for netCDF encoding, like "coordinates" or scale/offset, are not copied because they are meaningless in the context of a Zarr array. Attributes that denote valid data are handled separately - see next section. The "history" attribute is converted to a JSON array.
 - Referenced objects, like ancillary variables and external variables (when data is linked), must be exported separately. `geozarr` currently has no mechanism to establish the linkages between objects, but the CF attributes establishing these linkages are copied over.
 
-Discrete sampling geometries are currently not supported in `geozarr`.
+Discrete sampling geometries are not exported with GeoZarr conventions. Instead, `CFDataset$zarr()` writes them as a single table, using the `table` convention of the `zarr.conventions` package. See the article on discrete sampling geometries.
 
 ### Handling missing data
 

@@ -1,16 +1,6 @@
 # This script contains utility functions for converting between netCDF/CF and
 # Zarr.
 
-# Check that the suggested package `geozarr` is installed and stop with an
-# informative message if not. Package `zarr` is imported by `geozarr`, so it is
-# installed if `geozarr` is. Argument `pkg` is for testing only.
-#' @noRd
-.check_geozarr_package <- function(pkg = "geozarr") {
-  if (!requireNamespace(pkg, quietly = TRUE))
-    stop("Package '", pkg, "' must be installed for this functionality", call. = FALSE)
-  invisible(TRUE)
-}
-
 # The Zarr equivalents of the netCDF data types
 netcdf_to_zarr_data_type <- c("NC_BYTE" = "int8", "NC_UBYTE" = "uint8",
                               "NC_CHAR" = "string", "NC_SHORT" = "int16",

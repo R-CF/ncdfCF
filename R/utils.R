@@ -337,6 +337,17 @@ nc_default_fill <- c("NC_BYTE" = -127, "NC_UBYTE" = 255, "NC_SHORT" = -32767,
          " ncdfCF ", utils::packageVersion("ncdfCF"), ": ", text)
 }
 
+#' Check that the package is installed and stop with an informative message if
+#' not.
+#' @noRd
+.check_package <- function(pkg) {
+  if (!requireNamespace(pkg, quietly = TRUE))
+    stop("Package '", pkg, "' must be installed for this functionality", call. = FALSE)
+  invisible(TRUE)
+}
+
+# Quench spurious NOTEs on bona fide imports
 unused_imports <- function() {
   stringr::word
+  data.table::address()
 }

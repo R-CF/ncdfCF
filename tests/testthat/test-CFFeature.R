@@ -94,7 +94,7 @@ test_that("data.table() of a station at the profile level", {
 })
 
 test_that("data.table() of a point", {
-  f <- open_ncdf(.dsg_point())$collection$features()[[3L]]
+  f <- open_ncdf(.dsg_point())$collection[[1L]]$features()[[3L]]
   expect_equal(f$data.table()$temp, 20.3)
 })
 
@@ -165,13 +165,13 @@ test_that("print shows identity, observations and properties", {
 })
 
 test_that("print of a feature without properties", {
-  f <- open_ncdf(.write_dsg())$collection$features()[[1L]]
+  f <- open_ncdf(.write_dsg())$collection[[1L]]$features()[[1L]]
   out <- capture_output(print(f))
   expect_match(out, "<Feature> trajectory 1")
   expect_no_match(out, "Properties")
 })
 
 test_that("print of a point has no observation count", {
-  out <- capture_output(print(open_ncdf(.dsg_point())$collection$features()[[1L]]))
+  out <- capture_output(print(open_ncdf(.dsg_point())$collection[[1L]]$features()[[1L]]))
   expect_no_match(out, "Observations")
 })

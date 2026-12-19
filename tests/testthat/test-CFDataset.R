@@ -140,13 +140,13 @@ test_that("A data set is written to a Zarr store", {
   skip_if_not_installed("zarr")
   skip_if_not_installed("geozarr")
   ds <- open_ncdf(.write_grouped())
-  z <- ds$geozarr()
+  z <- ds$zarr()
   expect_s3_class(z, "zarr")
 
   store <- tempfile(fileext = ".zarr")
-  z <- ds$geozarr(store, anchor_group = "/a/b")
+  z <- ds$zarr(store, anchor_group = "/a/b")
   expect_false(is.null(z$get_node("/a/b")))
-  z2 <- ds$geozarr(z, anchor_group = "/a/b")
+  z2 <- ds$zarr(z, anchor_group = "/a/b")
   expect_s3_class(z2, "zarr")
 })
 
@@ -155,7 +155,41 @@ test_that("Writing to a Zarr store checks the anchor group", {
   skip_if_not_installed("geozarr")
   ds <- open_ncdf(.write_grouped())
   store <- tempfile(fileext = ".zarr")
-  expect_error(ds$geozarr(store, anchor_group = "a"), "must start with a slash")
+  expect_error(ds$zarr(store, anchor_group = "a"), "must start with a slash")
   z <- zarr::create_zarr()
-  expect_error(ds$geozarr(store, anchor_group = z$root), "must be a character path")
+  expect_error(ds$zarr(store, anchor_group = z$root), "must be a character path")
+})
+
+test_that("A discrete sampling geometry is written to a Zarr store as a table", {
+  skip_if_not_installed("zarr.conventions")
+  ds <- open_ncdf(.dsg_ts_encoded())
+  store <- tempfile(fileext = ".zarr")
+  z <- ds$zarr(store, anchor_group = "/dsg")
+  tbl <- zarr.conventions::zarr_convention_table$new(z$get_node("/dsg/station"))
+  expect_true(tbl$is_table)
+  expect_equal(unclass(tbl$nrow), 5L)
+})
+
+test_that("A discrete sampling geometry has its global attributes on the anchor group", {
+  skip_if_not_installed("zarr.conventions")
+  z <- open_ncdf(.dsg_ts_encoded())$zarr()
+  expect_equal(z$root$attributes$Conventions, "CF-1.13")
+  expect_equal(z$root$attributes$featureType, "timeSeries")
+})
+
+test_that("find_by_name() searches all collections", {
+  ds <- open_ncdf(.dsg_ts_two())
+  expect_equal(ds[["Y"]]$feature_id, "Y")
+  expect_s3_class(ds[["wave"]], "CFFeatureVariable")
+})
+
+test_that("print() lists the collections", {
+  expect_match(capture_output(print(open_ncdf(.dsg_ts_two()))), "Collections: station, buoy", fixed = TRUE)
+})
+
+test_that("Every collection is written to a Zarr store as a table", {
+  skip_if_not_installed("zarr.conventions")
+  z <- open_ncdf(.dsg_ts_two())$zarr()
+  expect_equal(unclass(zarr.conventions::zarr_convention_table$new(z$get_node("/station"))$nrow), 3L)
+  expect_equal(unclass(zarr.conventions::zarr_convention_table$new(z$get_node("/buoy"))$nrow), 4L)
 })

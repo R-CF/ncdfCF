@@ -26,11 +26,23 @@ for methods to read the variable data.
 }
 \details{
 A netCDF resource with a discrete sampling geometry, identified by a valid
-\code{featureType} attribute, is read as a \link{CFFeatureCollection} in the
-\code{collection} field of the returned \link{CFDataset}. All data variables in such a
-resource belong to the collection, so no \link{CFVariable} instances are created.
-If the collection cannot be built from the resource, a warning is given and
-the resource is read as generic netCDF data.
+\code{featureType} attribute, is read as one or more \link{CFFeatureCollection}
+instances in the \code{collection} field of the returned \link{CFDataset}. All data
+variables in such a resource belong to a collection, so no \link{CFVariable}
+instances are created. If no collection can be built from the resource, a
+warning is given and the resource is read as generic netCDF data.
+
+A resource may hold several collections, all of the same feature type (CF
+9.1). Collections are identified by the dimensions that link their
+variables: the dimensions of a variable, and the dimensions related by the
+count or index variable of a ragged array. Each set of linked dimensions
+with its variables is a collection. Variables without dimensions are part
+of the collections whose variables refer to them in their \code{coordinates}
+attribute. When a resource has more than one set of linked dimensions, sets
+that do not form a collection are ignored with a warning, as are sets that
+form a single feature (a collection without an instance dimension) but
+have no variables without dimensions: such a feature has no instance
+variables to identify it.
 }
 \examples{
 fn <- system.file("extdata",

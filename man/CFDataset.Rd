@@ -33,8 +33,10 @@ identified include L3b files used by NASA and NOAA for satellite
 imagery (these data sets need special processing), and CMIP5, CMIP6 and
 CORDEX climate projection data.}
 
-    \item{\code{collection}}{The \link{CFFeatureCollection} of a netCDF resource that uses
-a discrete sampling geometry, \code{NULL} otherwise.}
+    \item{\code{collection}}{A named list with the \link{CFFeatureCollection} instances
+of a netCDF resource that uses a discrete sampling geometry, \code{NULL}
+otherwise. Most resources have a single collection; the list is named
+after the collections.}
   }
   \if{html}{\out{</div>}}
 }
@@ -75,7 +77,7 @@ resource conforms to.}
     \item \href{#method-CFDataset-delete_attribute}{\code{CFDataset$delete_attribute()}}
     \item \href{#method-CFDataset-add_variable}{\code{CFDataset$add_variable()}}
     \item \href{#method-CFDataset-save}{\code{CFDataset$save()}}
-    \item \href{#method-CFDataset-geozarr}{\code{CFDataset$geozarr()}}
+    \item \href{#method-CFDataset-zarr}{\code{CFDataset$zarr()}}
     \item \href{#method-CFDataset-clone}{\code{CFDataset$clone()}}
   }
 }
@@ -464,20 +466,30 @@ data type, i.e. 16-bits per value.}
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-CFDataset-geozarr"></a>}}
-\if{latex}{\out{\hypertarget{method-CFDataset-geozarr}{}}}
-\subsection{\code{CFDataset$geozarr()}}{
-  Save the data set to a Zarr store with GeoZarr conventions,
-including its subordinate objects such as attributes, data variables,
-axes, CRS, etc. Every principal \code{CFVariable} will become a
+\if{html}{\out{<a id="method-CFDataset-zarr"></a>}}
+\if{latex}{\out{\hypertarget{method-CFDataset-zarr}{}}}
+\subsection{\code{CFDataset$zarr()}}{
+  Save the data set to a Zarr store.
+
+Regular data sets with gridded data will be encoded with GeoZarr
+conventions, including its subordinate objects such as attributes, data
+variables, axes, CRS, etc. Every principal \code{CFVariable} will become a
 \code{geozarr_array} and every \code{CFGroup} a \code{zarr_group}. Ancillary data
 variables will typically become a \code{zarr_array}, i.e. an array not
 having GeoZarr convention attributes. Axes with regular coordinate
 values will be stored in the attributes, saving space and reducing the
 number of such ancillary arrays.
+
+Data sets having discrete sampling geometries will be encoded as a
+table, using the \code{table} convention of package \code{zarr.conventions}.
+The global attributes of the data set are set on the anchor group and
+each collection is written as a table in a group below it, named after
+the collection. A table has a row for every observation and a column
+for every variable of the collection, with the attributes of the
+variables. See \code{CFFeatureCollection$write_zarr()} for details.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFDataset$geozarr(
+    \preformatted{CFDataset$zarr(
   zarr,
   anchor_group = "/",
   external = "coordinates",
@@ -504,16 +516,16 @@ store, "/". Alternatively, this may be a \code{zarr_group} to be used as the
 anchor group for this data set, in which case argument \code{zarr} must be a
 \code{zarr} object. If the \code{zarr} argument is not provided, this argument
 will be ignored.}
-      \item{\code{external, geolocation}}{Optional. A character string that gives the
-group in the Zarr store, relative to the \code{anchor_group}, where to store
-external coordinate arrays and geolocation arrays, respectively. These
-objects are typically shared between multiple Zarr arrays. The default
-value for the arguments is \code{"coordinates"} and \verb{"geolocation},
-repectively, i.e. groups located under the \code{anchor_group}. Starting the
-path on these arguments with \code{".."} allows one to locate these shared
-resources outside of the data set hierarchy indicated by the
-\code{anchor_group} argument. Any locations that do not exist will be
-created in the Zarr store.}
+      \item{\code{external, geolocation}}{Optional. For gridded data only. A character
+string that gives the group in the Zarr store, relative to the
+\code{anchor_group}, where to store external coordinate arrays and
+geolocation arrays, respectively. These objects are typically shared
+between multiple Zarr arrays. The default value for the arguments is
+\code{"coordinates"} and \verb{"geolocation}, repectively, i.e. groups located
+under the \code{anchor_group}. Starting the path on these arguments with
+\code{".."} allows one to locate these shared resources outside of the data
+set hierarchy indicated by the \code{anchor_group} argument. Any locations
+that do not exist will be created in the Zarr store.}
     }
     \if{html}{\out{</div>}}
   }
@@ -543,6 +555,10 @@ stored externally to the array, but also for geolocation arrays,
 ancillary variables, external variables, etc. The \code{external} and
 \code{geolocation} arguments to this method can be used to specify where the
 different objects will be located in the Zarr store.
+
+An error is thrown when the package that is required for writing the
+data set, \code{geozarr} for gridded data or \code{zarr.conventions} for
+discrete sampling geometries, is not installed.
   }
   \subsection{Returns}{
     The \code{zarr} object to which the data set was written.

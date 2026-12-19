@@ -138,7 +138,7 @@ test_that("A variable on an auxiliary grid is written to a Zarr store", {
   skip_if_not_installed("zarr")
   skip_if_not_installed("geozarr")
   fn <- system.file("extdata", "tasmax_NAM-44_day_20410701-vncdfCF.nc", package = "ncdfCF")
-  z <- open_ncdf(fn)$geozarr()
+  z <- open_ncdf(fn)$zarr()
   expect_false(is.null(z$get_node("/tasmax")))
 })
 

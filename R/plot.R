@@ -21,8 +21,7 @@
 #' tasmax <- ds[["tasmax"]]
 #' ggplot() + geom_ncdf(data = tasmax) + coord_equal() + scale_fill_viridis_c()
 geom_ncdf <- function(mapping = NULL, data, ...) {
-  if (!requireNamespace("ggplot2", quietly = TRUE))
-    stop("Please install package 'ggplot2' before using this functionality")
+  .check_package("ggplot2")
 
   if (!inherits(data, "CFVariable"))
     stop("`data` argument must be a CFVariable object.", call. = FALSE)

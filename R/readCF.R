@@ -6,11 +6,23 @@
 #' for methods to read the variable data.
 #'
 #' A netCDF resource with a discrete sampling geometry, identified by a valid
-#' `featureType` attribute, is read as a [CFFeatureCollection] in the
-#' `collection` field of the returned [CFDataset]. All data variables in such a
-#' resource belong to the collection, so no [CFVariable] instances are created.
-#' If the collection cannot be built from the resource, a warning is given and
-#' the resource is read as generic netCDF data.
+#' `featureType` attribute, is read as one or more [CFFeatureCollection]
+#' instances in the `collection` field of the returned [CFDataset]. All data
+#' variables in such a resource belong to a collection, so no [CFVariable]
+#' instances are created. If no collection can be built from the resource, a
+#' warning is given and the resource is read as generic netCDF data.
+#'
+#' A resource may hold several collections, all of the same feature type (CF
+#' 9.1). Collections are identified by the dimensions that link their
+#' variables: the dimensions of a variable, and the dimensions related by the
+#' count or index variable of a ragged array. Each set of linked dimensions
+#' with its variables is a collection. Variables without dimensions are part
+#' of the collections whose variables refer to them in their `coordinates`
+#' attribute. When a resource has more than one set of linked dimensions, sets
+#' that do not form a collection are ignored with a warning, as are sets that
+#' form a single feature (a collection without an instance dimension) but
+#' have no variables without dimensions: such a feature has no instance
+#' variables to identify it.
 #'
 #' @param resource The name of the netCDF resource to open, either a local file
 #'   name or a remote URI.
@@ -50,7 +62,7 @@ open_ncdf <- function(resource, write = FALSE) {
   # cannot be built, the resource is read as generic netCDF data.
   ft <- root$attribute("featureType")
   if (!is.na(ft) && tolower(ft) %in% tolower(c("point", "timeSeries", "trajectory", "profile", "timeSeriesProfile", "trajectoryProfile"))) {
-    ds$collection <- tryCatch(CFFeatureCollection$new(root, ft),
+    ds$collection <- tryCatch(.dsg_collections(root, ft),
       error = function(e) {
         warning("Could not read the discrete sampling geometry, reading as generic netCDF data: ",
                 conditionMessage(e), call. = FALSE)

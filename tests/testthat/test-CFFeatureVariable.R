@@ -104,7 +104,7 @@ test_that("any variable with time units gives timestamps", {
   ds <- open_ncdf(fn)
   expect_equal(ds[["gps_time"]]$role, "variable")
   expect_equal(ds[["gps_time"]]$values(), c("2000-01-01T00:00:00", NA, "2000-01-02T12:00:00"))
-  expect_equal(ds$collection$data.table()$gps_time[3L], "2000-01-02T12:00:00")
+  expect_equal(ds$collection[[1L]]$data.table()$gps_time[3L], "2000-01-02T12:00:00")
 })
 
 test_that("time units without valid definition stay numeric", {

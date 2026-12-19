@@ -76,8 +76,8 @@ test_that("Label sets are written to a Zarr store, short and long", {
       list(name = "tas", type = "NC_FLOAT", dims = c("lon", "lat", "station"), data = array(seq_len(4 * n) * 1.0, c(2, 2, n)),
            atts = list(coordinates = "station_name"))))
   }
-  expect_s3_class(open_ncdf(.labelled(3L))$geozarr(), "zarr")
-  z <- open_ncdf(.labelled(40L))$geozarr()
+  expect_s3_class(open_ncdf(.labelled(3L))$zarr(), "zarr")
+  z <- open_ncdf(.labelled(40L))$zarr()
   expect_false(is.null(z$get_node("/coordinates/station_name")))
 })
 

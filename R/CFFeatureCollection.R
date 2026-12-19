@@ -23,7 +23,13 @@
 #'
 #'   An instance of this class is created by [open_ncdf()] when the netCDF
 #'   resource has a valid `featureType` attribute. It is available from the
-#'   `collection` field of the [CFDataset].
+#'   `collection` field of the [CFDataset]. A netCDF resource may hold several
+#'   collections, all of the same feature type, see [open_ncdf()]. The name of
+#'   a collection is the name of its instance dimension, e.g. "station", or
+#'   the name of its observation dimension for a `point` collection. A
+#'   collection of a single feature has no instance dimension and is named
+#'   after the dimension of its elements, e.g. "time" for a single time
+#'   series.
 #'
 #' @details The structure is derived from the netCDF variables in the root
 #'   group of the resource. Ragged arrays are identified by the
@@ -521,13 +527,14 @@ CFFeatureCollection <- R6::R6Class("CFFeatureCollection",
     }
   ),
   public = list(
-    #' @description Create a new feature collection from the variables in the
+    #' @description Create a new feature collection from variables in the
     #'   root group of a netCDF resource. This method is called by
     #'   [open_ncdf()]; it is not useful to call it directly.
     #' @param grp The root [CFGroup] of the data set.
     #' @param featureType The value of the `featureType` attribute.
+    #' @param vars A list with the [NCVariable] instances of the collection.
     #' @return An instance of this class.
-    initialize = function(grp, featureType) {
+    initialize = function(grp, featureType, vars) {
       ft <- names(private$.types)[match(tolower(featureType), tolower(names(private$.types)))]
       if (is.na(ft))
         stop("Unknown featureType '", featureType, "'", call. = FALSE)
@@ -538,11 +545,10 @@ CFFeatureCollection <- R6::R6Class("CFFeatureCollection",
 
       nc <- grp$NC
       private$.ncgrp <- nc
-      bnds <- .boundsVariables(nc$NCvars)
-      vars <- Filter(function(v) !(v$fullname %in% bnds), nc$NCvars)
 
       chain <- private$build_chain(vars)
       dims <- chain$dims
+      private$.name <- dims[!is.na(dims)][1L]
       private$.links <- chain$modes
 
       # Assign the variables to levels
@@ -592,7 +598,7 @@ CFFeatureCollection <- R6::R6Class("CFFeatureCollection",
     #' @description Summary of the feature collection printed to the console.
     #' @param ... Ignored.
     print = function(...) {
-      cat("<Feature collection>", private$.featureType, "\n")
+      cat("<Feature collection> ", self$name, " (", private$.featureType, ")\n", sep = "")
       tbl <- private$table_names()
       label <- c(feature = "Features", profile = "Profiles", observation = "Observations")[tbl]
       w <- max(nchar(label))
@@ -743,6 +749,89 @@ CFFeatureCollection <- R6::R6Class("CFFeatureCollection",
         if (!is.na(m)) return(CFFeature$new(self, k, m))
       }
       NULL
+    },
+
+    #' @description Write the collection to a Zarr store as a table, using
+    #'   the `table` convention of package `zarr.conventions`. The table is
+    #'   created in a new group below `grp`. This method is called by
+    #'   `CFDataset$zarr()` for the entire collection, which also sets the
+    #'   global attributes of the netCDF resource on `grp`, but it may also be
+    #'   called on a subset of the collection.
+    #'
+    #'   The table is the observation table of the collection: one row per
+    #'   observation, with a column for every variable of the collection, as
+    #'   in method `observations()` with all variables. The values of the
+    #'   variables of the features (and profiles) are repeated for each of
+    #'   their observations. Features without observations are therefore not
+    #'   written.
+    #'
+    #'   The `featureType` of the collection is set on the group of the table,
+    #'   the attributes of the netCDF variables on the nodes of their columns,
+    #'   except the attributes that describe how the data is stored in netCDF:
+    #'   the ragged array attributes `sample_dimension` and
+    #'   `instance_dimension`, `coordinates`, `_ChunkSizes`, and the packing and
+    #'   missing value attributes `scale_factor`, `add_offset`, `_FillValue`,
+    #'   `missing_value` and `_Unsigned`. Columns have the data type of their
+    #'   netCDF variable, except that packed data is unpacked to the data type
+    #'   of its packing attributes, and integer data that does not fit the R
+    #'   integer type (unsigned 32-bit and 64-bit integers) is written as
+    #'   double precision floating point values. Missing values are encoded by
+    #'   the `table` convention. The `valid_min`, `valid_max` and `valid_range`
+    #'   attributes are recorded as a single `valid_range` attribute, in
+    #'   unpacked units; data outside of the valid range is missing in the
+    #'   table. A `description` attribute becomes the description of the
+    #'   column.
+    #'
+    #'   The `cf_role` attributes are retained: they identify the columns that
+    #'   identify the features. Variables with CF time units are written as
+    #'   their numeric offsets, with their `units` and `calendar` attributes.
+    #' @details An error is thrown when package `zarr.conventions` is not
+    #'   installed, when the collection has no observations, or when `grp`
+    #'   already has a node with the name of the table.
+    #' @param grp The `zarr_group` below which to create the group of the table.
+    #' @param name Optional. The name of the group of the table. The default
+    #'   is the name of the collection.
+    #' @return The `zarr_convention_table` instance of the table, invisibly.
+    write_zarr = function(grp, name = self$name) {
+      .check_package("zarr.conventions")
+      R <- private$.rows[[length(private$.rows)]]
+      if (!nrow(R))
+        stop("The feature collection has no observations to write.", call. = FALSE)
+      if (!is.null(grp$children[[name]]))
+        stop("The Zarr group already has a node named '", name, "'.", call. = FALSE)
+
+      tgrp <- grp$add_group(name)
+      tgrp$set_attribute("featureType", private$.featureType)
+      tgrp$save()
+
+      tbl <- zarr.conventions::zarr_table$new(tgrp)
+      on.exit(tbl$release())
+      for (v in self$variables()) {
+        nm <- v$name
+        nc <- private$.ncvars[[nm]]
+        atts <- v$attributes_as_list(.dsg_omit_attributes)
+        vr <- .cf_missing_encoding(nc)$valid_range
+        if (!is.null(vr)) atts$valid_range <- as.list(vr)
+
+        # The data type of the NC variable or, for packed data, of the packing
+        # attributes (CF 8.1). Integer data read as double (unsigned and 64-bit
+        # integers) is written as double.
+        type <- nc$vtype
+        if (nc$is_packed) {
+          type <- c(nc$attribute("scale_factor", "type"), nc$attribute("add_offset", "type"))
+          type <- type[!is.na(type)][1L]
+        }
+        dt <- netcdf_to_zarr_data_type[[type]]
+        x <- private$extract(nm, R)
+        if (is.double(x) && !dt %in% c("float32", "float64")) dt <- "float64"
+        tbl$add_column(nm, x, description = atts$description, data_type = dt)
+
+        node <- tbl$column_node(nm)
+        for (a in setdiff(names(atts), "description"))
+          node$set_attribute(a, atts[[a]])
+        node$save()
+      }
+      invisible(tbl)
     }
   ),
   active = list(
@@ -777,6 +866,84 @@ CFFeatureCollection <- R6::R6Class("CFFeatureCollection",
     }
   )
 )
+
+# Build the feature collections of the NC variables, other than bounds
+# variables, in the root group `grp` of a netCDF resource, for feature type `featureType`. Returns a named list with
+# the collections.
+#
+# The variables are partitioned into collections by the dimensions that link
+# them: the dimensions of a variable are linked, and so are the dimensions of
+# a ragged array (the dimension of a count or index variable and its
+# `sample_dimension` or `instance_dimension`). A set of linked dimensions with
+# its variables is a collection. Variables without dimensions are part of the
+# collections whose variables refer to them in their `coordinates` attribute.
+#
+# With only one set of linked dimensions, all variables are passed to the
+# collection, as before. With more than one set, a set that does not build a
+# collection, or that builds a single feature without any variables without
+# dimensions, is not a collection: its variables are ignored with a warning.
+# When no set builds a collection, the error of the first set is thrown.
+.dsg_collections <- function(grp, featureType) {
+  nc <- grp$NC
+  bnds <- .boundsVariables(nc$NCvars)
+  vars <- Filter(function(v) !(v$fullname %in% bnds), nc$NCvars)
+  vdims <- lapply(vars, function(v)
+    vapply(.domainDimids(v), function(id) nc$find_dim_by_id(id)$name, character(1L)))
+
+  # Link the dimensions: every dimension refers to the first dimension of its
+  # set
+  dims <- names(nc$NCdims)
+  set_of <- setNames(dims, dims)
+  for (i in seq_along(vars)) {
+    ragged <- c(vars[[i]]$attribute("sample_dimension"), vars[[i]]$attribute("instance_dimension"))
+    d <- intersect(c(vdims[[i]], ragged), dims)
+    set_of[set_of %in% set_of[d]] <- set_of[d[1L]]
+  }
+
+  has_dims <- lengths(vdims) > 0L
+  var_set <- set_of[vapply(vdims, `[`, character(1L), 1L)]
+  sets <- unique(var_set[has_dims])
+  if (length(sets) < 2L) {
+    fc <- CFFeatureCollection$new(grp, featureType, vars)
+    return(setNames(list(fc), fc$name))
+  }
+
+  scalars <- vars[!has_dims]
+  out <- list()
+  ignored <- character(0L)
+  err <- NULL
+  for (s in sets) {
+    sv <- vars[has_dims & var_set %in% s]
+    refs <- unlist(lapply(sv, function(v) {
+      crds <- v$attribute("coordinates")
+      if (is.na(crds)) character(0L) else strsplit(crds, " ", fixed = TRUE)[[1L]]
+    }))
+    sc <- Filter(function(v) v$name %in% refs, scalars)
+    fc <- tryCatch(CFFeatureCollection$new(grp, featureType, c(sv, sc)), error = function(e) {
+      err <<- err %||% e
+      NULL
+    })
+    if (is.null(fc) || (!length(sc) && is.na(.private(fc)$.levels[[1L]]$dim)))
+      ignored <- c(ignored, vapply(sv, function(v) v$name, character(1L)))
+    else
+      out[[fc$name]] <- fc
+  }
+  if (!length(out)) stop(err)
+  if (length(ignored))
+    warning("Variables not part of the discrete sampling geometry are ignored: ",
+            paste(ignored, collapse = ", "), call. = FALSE)
+  out
+}
+
+# Attributes that are not written to a Zarr table: those that describe how the
+# data is stored in netCDF (ragged arrays, coordinates, chunking, packing,
+# missing values and the valid range, which is written as a single
+# `valid_range` in unpacked units), and those that the `table` convention
+# manages on the nodes of its columns.
+.dsg_omit_attributes <- c("sample_dimension", "instance_dimension", "coordinates", "_ChunkSizes",
+                          "scale_factor", "add_offset", "_FillValue", "missing_value", "_Unsigned",
+                          "valid_min", "valid_max", "valid_range",
+                          "zarr_conventions", "type", "encoding-type", "categories", "ordered", "axes")
 
 # Condense a vector of names for printing: all names when there are few, else
 # the first and last names with "..." in between and the total count.

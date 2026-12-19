@@ -1,4 +1,4 @@
-.fc <- function(fn) open_ncdf(fn)$collection
+.fc <- function(fn) open_ncdf(fn)$collection[[1L]]
 
 # Structure ------------------------------------------------------------------
 
@@ -188,7 +188,7 @@ test_that("instances in nested collections select the top level", {
 # Variables and features -----------------------------------------------------
 
 test_that("variables() lists all variables with their role", {
-  v <- open_ncdf(.dsg_ts_contiguous())$collection$variables()
+  v <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$variables()
   expect_equal(names(v), c("station_id", "lon", "lat", "elev", "time", "temp", "rh"))
   expect_s3_class(v$temp, "CFFeatureVariable")
   expect_equal(vapply(v, function(x) x$role, character(1L)),
@@ -197,31 +197,31 @@ test_that("variables() lists all variables with their role", {
 })
 
 test_that("features() lists the top-level features by identifier", {
-  f <- open_ncdf(.dsg_ts_contiguous())$collection$features()
+  f <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$features()
   expect_equal(names(f), c("A", "B", "C"))
   expect_s3_class(f$B, "CFFeature")
 })
 
 test_that("features() of a single feature and of points", {
-  expect_equal(names(open_ncdf(.dsg_ts_single())$collection$features()), "X1")
-  expect_length(open_ncdf(.dsg_point())$collection$features(), 4L)
+  expect_equal(names(open_ncdf(.dsg_ts_single())$collection[[1L]]$features()), "X1")
+  expect_length(open_ncdf(.dsg_point())$collection[[1L]]$features(), 4L)
 })
 
 test_that("find_by_name() finds variables before features", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]
   expect_s3_class(fc$find_by_name("temp"), "CFFeatureVariable")
   expect_s3_class(fc$find_by_name("B"), "CFFeature")
   expect_null(fc$find_by_name("nope"))
 })
 
 test_that("find_by_name() skips levels without identifier", {
-  expect_null(open_ncdf(.dsg_point())$collection$find_by_name("nope"))
-  expect_null(open_ncdf(.dsg_tsp_orthogonal())$collection$find_by_name("nope"))
+  expect_null(open_ncdf(.dsg_point())$collection[[1L]]$find_by_name("nope"))
+  expect_null(open_ncdf(.dsg_tsp_orthogonal())$collection[[1L]]$find_by_name("nope"))
 })
 
 test_that("find_by_name() matches numeric identifiers and nested levels", {
-  expect_equal(open_ncdf(.dsg_ts_incomplete())$collection$find_by_name(102)$feature_id, 102L)
-  expect_equal(open_ncdf(.dsg_tsp_ragged())$collection$find_by_name("3")$featureType, "profile")
+  expect_equal(open_ncdf(.dsg_ts_incomplete())$collection[[1L]]$find_by_name(102)$feature_id, 102L)
+  expect_equal(open_ncdf(.dsg_tsp_ragged())$collection[[1L]]$find_by_name("3")$featureType, "profile")
 })
 
 test_that("the dataset finds variables and features of the collection", {
@@ -235,7 +235,7 @@ test_that("the dataset finds variables and features of the collection", {
 # Extent and subset ----------------------------------------------------------
 
 test_that("extent lists the coordinates with axis, level and units", {
-  e <- open_ncdf(.dsg_ts_contiguous())$collection$extent
+  e <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$extent
   expect_equal(e$name, c("lon", "lat", "time"))
   expect_equal(e$axis, c("X", "Y", "T"))
   expect_equal(e$table, c("feature", "feature", "observation"))
@@ -243,13 +243,13 @@ test_that("extent lists the coordinates with axis, level and units", {
 })
 
 test_that("extent formats time as timestamps and numbers as such", {
-  e <- open_ncdf(.dsg_ts_contiguous())$collection$extent
+  e <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$extent
   expect_equal(e$min, c("10", "40", "2000-01-02"))
   expect_equal(e$max, c("12", "42", "2000-01-08"))
 })
 
 test_that("extent of coordinates that are unusual", {
-  e <- open_ncdf(.dsg_point_axes())$collection$extent
+  e <- open_ncdf(.dsg_point_axes())$collection[[1L]]$extent
   expect_equal(e$axis, c("T", "Z", "Z", ""))
   expect_equal(e$min[c(1L, 4L)], c("1", NA))
   expect_equal(e$units[4L], "")
@@ -260,61 +260,61 @@ test_that("time is recognised by its standard name", {
     .dv("tm", "obs", c(1, 2), units = "days since 2000-01-01", standard_name = "time"),
     .dv("temp", "obs", c(1, 2), coordinates = "tm")
   ), "point")
-  e <- open_ncdf(fn)$collection$extent
+  e <- open_ncdf(fn)$collection[[1L]]$extent
   expect_equal(e$axis, "T")
   expect_equal(e$max, "2000-01-03")
 })
 
 test_that("extent of a collection without coordinates", {
   fn <- .write_dsg_nc(c(obs = 2L), list(.dv("temp", "obs", c(1, 2))), "point")
-  expect_equal(nrow(open_ncdf(fn)$collection$extent), 0L)
+  expect_equal(nrow(open_ncdf(fn)$collection[[1L]]$extent), 0L)
 })
 
 test_that("subset on an instance coordinate selects features", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection$subset(X = c(10.5, 12))
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$subset(X = c(10.5, 12))
   expect_s3_class(fc, "CFFeatureCollection")
   expect_equal(fc$size, c(2L, 4L), ignore_attr = TRUE)
   expect_equal(names(fc$features()), c("B", "C"))
 })
 
 test_that("subset on an element coordinate drops features without elements", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection$subset(time = c(1, 2))
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$subset(time = c(1, 2))
   expect_equal(fc$size, c(2L, 4L), ignore_attr = TRUE)
   expect_equal(unique(fc$data.table()$station_id), c("A", "B"))
 })
 
 test_that("subset of a trajectory selects observations", {
-  dt <- open_ncdf(.dsg_traj_contiguous())$collection$subset(X = c(10.05, 20.05))$data.table()
+  dt <- open_ncdf(.dsg_traj_contiguous())$collection[[1L]]$subset(X = c(10.05, 20.05))$data.table()
   expect_equal(dt$temp, c(2, 3, 4))
 })
 
 test_that("subset with timestamps", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]
   expect_equal(fc$subset(T = c("2000-01-02", "2000-01-03"))$size, c(2L, 4L), ignore_attr = TRUE)
   expect_equal(fc$subset(T = as.Date(c("2000-01-08", "2000-01-09")))$size, c(1L, 1L), ignore_attr = TRUE)
   expect_equal(fc$subset(T = as.POSIXct(c("2000-01-03", "2000-01-04"), tz = "UTC"))$size, c(2L, 3L), ignore_attr = TRUE)
 })
 
 test_that("subset of a nested collection", {
-  fc <- open_ncdf(.dsg_tsp_ragged())$collection
+  fc <- open_ncdf(.dsg_tsp_ragged())$collection[[1L]]
   expect_equal(fc$subset(Z = c(5, 15))$size, c(2L, 3L, 3L), ignore_attr = TRUE)
   expect_equal(fc$subset(T = c(2, 2))$data.table()$profile_id, c(3L, 3L))
 })
 
 test_that("subset of a multidimensional collection", {
-  dt <- open_ncdf(.dsg_ts_orthogonal())$collection$subset(T = c(2, 3))$data.table()
+  dt <- open_ncdf(.dsg_ts_orthogonal())$collection[[1L]]$subset(T = c(2, 3))$data.table()
   expect_equal(dt$temp, c(2.5, 3.5, 6.5, 7.5, 10.5, 11.5))
 })
 
 test_that("subsets combine and leave the collection unchanged", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]
   sub <- fc$subset(X = c(11, 12))$subset(time = c(3, 9))
   expect_equal(sub$data.table()$temp, c(23, 31))
   expect_equal(fc$size, c(3L, 6L), ignore_attr = TRUE)
 })
 
 test_that("subset can be empty", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection$subset(time = c(50, 60))
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]$subset(time = c(50, 60))
   expect_equal(fc$size, c(0L, 0L), ignore_attr = TRUE)
   dt <- fc$data.table()
   expect_equal(nrow(dt), 0L)
@@ -322,7 +322,7 @@ test_that("subset can be empty", {
 })
 
 test_that("bad arguments to subset() are errors", {
-  fc <- open_ncdf(.dsg_ts_contiguous())$collection
+  fc <- open_ncdf(.dsg_ts_contiguous())$collection[[1L]]
   expect_error(fc$subset(), "named arguments")
   expect_error(fc$subset(c(1, 2)), "named arguments")
   expect_error(fc$subset(Q = c(1, 2)), "No coordinate found for 'Q'")
@@ -333,13 +333,13 @@ test_that("bad arguments to subset() are errors", {
 })
 
 test_that("an ambiguous axis is an error", {
-  fc <- open_ncdf(.dsg_point_axes())$collection
+  fc <- open_ncdf(.dsg_point_axes())$collection[[1L]]
   expect_error(fc$subset(Z = c(1, 2)), "matches more than one coordinate: h, pres")
   expect_equal(fc$subset(pres = c(6, 7))$size, 2L, ignore_attr = TRUE)
 })
 
 test_that("time without valid units takes numeric ranges only", {
-  fc <- open_ncdf(.dsg_point_axes())$collection
+  fc <- open_ncdf(.dsg_point_axes())$collection[[1L]]
   expect_error(fc$subset(T = c("2000-01-01", "2000-01-02")), "not a time coordinate")
   expect_equal(fc$subset(T = c(2, 3))$size, 2L, ignore_attr = TRUE)
 })
@@ -433,7 +433,26 @@ test_that("unrelated, bounds and scalar variables are not part of the collection
   ), "timeSeries")
   w <- capture_warnings(ds <- open_ncdf(fn))
   expect_equal(w, "Variables not part of the discrete sampling geometry are ignored: extra")
-  expect_equal(names(ds$collection$data.table()), c("time", "temp"))
+  expect_equal(names(ds$collection[[1L]]$data.table()), c("time", "temp"))
+})
+
+test_that("scalar variables are not part of a collection of several features", {
+  fn <- .write_dsg_nc(c(station = 2L, obs = 3L), list(
+    .dv("row_size", "station", c(2L, 1L), type = "NC_INT", sample_dimension = "obs"),
+    .dv("crs", NULL, 0, grid_mapping_name = "latitude_longitude"),
+    .dv("temp", "obs", c(1, 2, 3))
+  ), "timeSeries")
+  expect_equal(names(open_ncdf(fn)$collection[[1L]]$variables()), "temp")
+})
+
+test_that("variables with a dimension outside of the tables are ignored with a warning", {
+  fn <- .write_dsg_nc(c(station = 2L, time = 3L, other = 2L), list(
+    .dv("temp", c("time", "station"), matrix(1:6 + 0.5, 3, 2)),
+    .dv("extra", c("other", "station"), matrix(1:4 + 0.5, 2, 2))
+  ), "timeSeries")
+  w <- capture_warnings(ds <- open_ncdf(fn))
+  expect_equal(w, "Variables not part of the discrete sampling geometry are ignored: extra")
+  expect_equal(ds$collection[[1L]]$size, c(features = 2L, observations = 6L))
 })
 
 test_that("character data variables are read for the selected rows", {
@@ -448,7 +467,7 @@ test_that("character data variables are read for the selected rows", {
 test_that("print shows the tables and their variables", {
   fc <- .fc(.dsg_ts_contiguous())
   out <- capture_output(print(fc))
-  expect_match(out, "<Feature collection> timeSeries")
+  expect_match(out, "<Feature collection> station (timeSeries)", fixed = TRUE)
   expect_match(out, "Features     : 3   identifier: station_id")
   expect_match(out, "Observations : 6")
   expect_match(out, "Feature coordinates     : lon, lat \n")
@@ -476,7 +495,7 @@ test_that("print of a collection without any variables", {
   fn <- .write_dsg_nc(c(station = 2L, obs = 3L), list(
     .dv("row_size", "station", c(2L, 1L), type = "NC_INT", sample_dimension = "obs")
   ), "timeSeries")
-  out <- capture_output(print(suppressWarnings(open_ncdf(fn))$collection))
+  out <- capture_output(print(suppressWarnings(open_ncdf(fn))$collection[[1L]]))
   expect_no_match(out, "coordinates|variables")
 })
 
@@ -489,4 +508,227 @@ test_that("print condenses long lists of variables", {
 test_that("short lists of variables are not condensed", {
   expect_equal(.condense_names(paste0("v", 1:6)), "v1, v2, v3, v4, v5, v6")
   expect_equal(.condense_names(paste0("v", 1:7)), "v1, v2, v3, ..., v6, v7 (7)")
+})
+
+# --- write_zarr() ----------------------------------------------------------
+
+test_that("write_zarr() writes a row for every observation", {
+  skip_if_not_installed("zarr.conventions")
+  fc <- .fc(.dsg_tsp_ragged())
+  tbl <- .zarr_table(fc)
+  expect_equal(unclass(tbl$nrow), fc$size[["observations"]])
+})
+
+test_that("write_zarr() writes a column for every variable of the collection", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_tsp_ragged()))
+  expect_equal(tbl$columns()$name, c("station_id", "lon", "lat", "profile_id", "time", "z", "temp"))
+})
+
+test_that("write_zarr() repeats the values of a feature for its observations", {
+  skip_if_not_installed("zarr.conventions")
+  fc <- .fc(.dsg_tsp_ragged())
+  tbl <- .zarr_table(fc)
+  obs <- fc$observations()
+  expect_equal(tbl$read_column("station_id"), obs$station_id)
+  expect_equal(tbl$read_column("profile_id"), obs$profile_id)
+  expect_equal(tbl$read_column("temp"), obs$temp)
+})
+
+test_that("write_zarr() writes a point collection", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_point()))
+  expect_equal(tbl$read_column("temp"), c(20.1, 20.2, 20.3, 20.4))
+})
+
+test_that("write_zarr() writes time as offsets with units and calendar", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_equal(tbl$read_column("time"), c(1L, 2L, 3L, 1L, 2L))
+  atts <- .col_atts(tbl, "time")
+  expect_equal(atts$units, "days since 2000-01-01")
+  expect_equal(atts$calendar, "noleap")
+})
+
+test_that("write_zarr() sets the featureType on the group of the table", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_equal(tbl$node$attributes$featureType, "timeSeries")
+  expect_null(tbl$node$attributes$Conventions)
+})
+
+test_that("write_zarr() creates the table in a group named after the collection", {
+  skip_if_not_installed("zarr.conventions")
+  z <- zarr::create_zarr()
+  .fc(.dsg_ts_encoded())$write_zarr(z$root)
+  expect_true(zarr.conventions::zarr_convention_table$new(z$get_node("/station"))$is_table)
+})
+
+test_that("write_zarr() creates the table in a group with a given name", {
+  skip_if_not_installed("zarr.conventions")
+  z <- zarr::create_zarr()
+  .fc(.dsg_ts_encoded())$write_zarr(z$root, "stations")
+  expect_true(zarr.conventions::zarr_convention_table$new(z$get_node("/stations"))$is_table)
+})
+
+test_that("write_zarr() keeps the cf_role attribute", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_equal(.col_atts(tbl, "station_id")$cf_role, "timeseries_id")
+})
+
+test_that("write_zarr() does not write the ragged array variables", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_false("row_size" %in% tbl$columns()$name)
+})
+
+test_that("write_zarr() drops the netCDF storage attributes", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_named(.col_atts(tbl, "temp"), c("description", "units"), ignore.order = TRUE)
+  expect_named(.col_atts(tbl, "rh"), c("units", "valid_range"), ignore.order = TRUE)
+  expect_named(.col_atts(tbl, "flag"), "long_name")
+})
+
+test_that("write_zarr() unpacks packed data, with missing values", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_equal(tbl$read_column("temp"), c(10.5, 11, NA, 20, 21), tolerance = 1e-6)
+})
+
+test_that("write_zarr() writes data outside the valid range as missing", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_equal(tbl$read_column("rh"), c(50, 60, 70, 80, NA))
+  expect_equal(unlist(.col_atts(tbl, "rh")$valid_range), c(0, 100))
+})
+
+test_that("write_zarr() keeps the netCDF data types", {
+  skip_if_not_installed("zarr.conventions")
+  cols <- .zarr_table(.fc(.dsg_ts_encoded()))$columns()
+  expect_equal(setNames(cols$type, cols$name),
+               c(station_id = "string", lon = "float32", lat = "float32", flag = "int8",
+                 time = "int32", temp = "float32", rh = "float32", n = "float64", q = "uint16"))
+})
+
+test_that("write_zarr() uses a description attribute as the column description", {
+  skip_if_not_installed("zarr.conventions")
+  tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
+  expect_equal(tbl$column_node("temp")$attribute("description"), "Air temperature")
+})
+
+test_that("write_zarr() releases the table", {
+  skip_if_not_installed("zarr.conventions")
+  expect_null(.zarr_table(.fc(.dsg_ts_encoded()))$writer)
+})
+
+test_that("write_zarr() releases the table in a memory store", {
+  skip_if_not_installed("zarr.conventions")
+  expect_null(.fc(.dsg_ts_encoded())$write_zarr(zarr::create_zarr()$root)$writer)
+})
+
+test_that("write_zarr() writes the observations of a subset", {
+  skip_if_not_installed("zarr.conventions")
+  sub <- .fc(.dsg_ts_encoded())$subset(X = c(11, 12))
+  tbl <- .zarr_table(sub)
+  expect_equal(tbl$read_column("station_id"), c("B", "B"))
+})
+
+test_that("write_zarr() fails for a collection without observations", {
+  skip_if_not_installed("zarr.conventions")
+  sub <- .fc(.dsg_ts_encoded())$subset(X = c(50, 60))
+  expect_error(sub$write_zarr(zarr::create_zarr()$root), "no observations to write")
+})
+
+test_that("write_zarr() fails when the group already has a node with the name of the table", {
+  skip_if_not_installed("zarr.conventions")
+  fc <- .fc(.dsg_point())
+  z <- zarr::create_zarr()
+  fc$write_zarr(z$root)
+  expect_error(fc$write_zarr(z$root), "already has a node named 'obs'")
+})
+
+# --- name ------------------------------------------------------------------
+
+test_that("a collection is named after its instance dimension", {
+  expect_equal(.fc(.dsg_ts_encoded())$name, "station")
+})
+
+test_that("a point collection is named after its observation dimension", {
+  expect_equal(.fc(.dsg_point())$name, "obs")
+})
+
+test_that("a collection of a single feature is named after the dimension of its elements", {
+  expect_equal(.fc(.dsg_ts_single())$name, "time")
+})
+
+# --- Multiple collections ----------------------------------------------------
+
+test_that("a resource with several collections has a collection for each", {
+  expect_named(open_ncdf(.dsg_ts_two())$collection, c("station", "buoy"))
+})
+
+test_that("each collection has its own variables", {
+  fcs <- open_ncdf(.dsg_ts_two())$collection
+  expect_equal(names(fcs$station$observations()), c("station_id", "lon", "lat", "time", "temp"))
+  expect_equal(names(fcs$buoy$observations()), c("buoy_id", "blon", "blat", "btime", "wave"))
+})
+
+test_that("each collection has its own storage representation", {
+  fcs <- open_ncdf(.dsg_ts_two())$collection
+  expect_equal(fcs$station$size, c(features = 2L, observations = 3L))
+  expect_equal(fcs$buoy$observations()$wave, c(1.1, 2.1, 1.2, 2.2))
+})
+
+test_that("a collection is the only collection with a single set of linked dimensions", {
+  expect_length(open_ncdf(.dsg_tsp_ragged())$collection, 1L)
+})
+
+test_that("single features get the scalar variables that they refer to", {
+  fcs <- open_ncdf(.dsg_traj_two_single())$collection
+  expect_named(fcs, c("obs1", "obs2"))
+  expect_equal(names(fcs$obs1$features()), "glider-1")
+  expect_equal(names(fcs$obs2$features()), "glider-2")
+})
+
+test_that("a single feature without scalar variables is not a collection when there are others", {
+  fn <- .write_dsg_nc(c(station = 2L, obs = 3L, other = 2L), list(
+    .dv("row_size", "station", c(2L, 1L), type = "NC_INT", sample_dimension = "obs"),
+    .dv("temp", "obs", c(1, 2, 3)),
+    .dv("extra", "other", c(1, 2))
+  ), "timeSeries")
+  w <- capture_warnings(ds <- open_ncdf(fn))
+  expect_equal(w, "Variables not part of the discrete sampling geometry are ignored: extra")
+  expect_named(ds$collection, "station")
+})
+
+test_that("a resource without any set that is a collection is read as generic netCDF data", {
+  fn <- .write_dsg_nc(c(station = 2L, obs = 3L, other = 2L), list(
+    .dv("row_size", "station", c(2L, 1L), type = "NC_INT", sample_dimension = "obs"),
+    .dv("temp", "obs", c(1, 2, 3)),
+    .dv("extra", "other", c(1, 2))
+  ), "timeSeriesProfile")
+  w <- capture_warnings(ds <- open_ncdf(fn))
+  expect_match(w, "does not agree", all = FALSE)
+  expect_equal(ds$file_type, "Generic netCDF data")
+})
+
+test_that("the first error is given when no set of linked dimensions is a collection", {
+  fn <- .write_dsg_nc(c(a = 2L, b = 3L), list(.dv("x", "a", c(1, 2)), .dv("y", "b", c(1, 2, 3))),
+                      "timeSeriesProfile")
+  expect_match(capture_warnings(open_ncdf(fn)), "does not agree with featureType", all = FALSE)
+})
+
+test_that("a set that is not a collection is ignored when another set is", {
+  # Count variable "r" sums to more than dimension "b" holds
+  fn <- .write_dsg_nc(c(station = 2L, obs = 3L, a = 2L, b = 3L), list(
+    .dv("row_size", "station", c(2L, 1L), type = "NC_INT", sample_dimension = "obs"),
+    .dv("temp", "obs", c(1, 2, 3)),
+    .dv("r", "a", c(3L, 3L), type = "NC_INT", sample_dimension = "b"),
+    .dv("y", "b", c(1, 2, 3))
+  ), "timeSeries")
+  w <- capture_warnings(ds <- open_ncdf(fn))
+  expect_match(w, "ignored: r, y", all = FALSE)
+  expect_named(ds$collection, "station")
 })

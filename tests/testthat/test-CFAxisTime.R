@@ -161,10 +161,10 @@ test_that("A time axis is written to a Zarr store", {
   skip_if_not_installed("zarr")
   skip_if_not_installed("geozarr")
   # Regular with regular bounds
-  expect_s3_class(open_ncdf(.write_time(xy = TRUE))$geozarr(), "zarr")
+  expect_s3_class(open_ncdf(.write_time(xy = TRUE))$zarr(), "zarr")
   # Irregular and longer than geozarr's explicit limit, with irregular bounds
   off <- cumsum(c(0.5, rep(c(1, 2), 20)))
   fn <- .write_time(n = length(off), offsets = off, xy = TRUE)
-  z <- open_ncdf(fn)$geozarr()
+  z <- open_ncdf(fn)$zarr()
   expect_false(is.null(z$get_node("/coordinates/time")))
 })

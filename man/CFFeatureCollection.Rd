@@ -28,7 +28,13 @@ only the part of the data that covers the requested features.
 
 An instance of this class is created by \code{\link[=open_ncdf]{open_ncdf()}} when the netCDF
 resource has a valid \code{featureType} attribute. It is available from the
-\code{collection} field of the \link{CFDataset}.
+\code{collection} field of the \link{CFDataset}. A netCDF resource may hold several
+collections, all of the same feature type, see \code{\link[=open_ncdf]{open_ncdf()}}. The name of
+a collection is the name of its instance dimension, e.g. "station", or
+the name of its observation dimension for a \code{point} collection. A
+collection of a single feature has no instance dimension and is named
+after the dimension of its elements, e.g. "time" for a single time
+series.
 }
 \details{
 The structure is derived from the netCDF variables in the root
@@ -106,6 +112,7 @@ collection: a named integer vector with elements \code{features}, \code{profiles
     \item \href{#method-CFFeatureCollection-features}{\code{CFFeatureCollection$features()}}
     \item \href{#method-CFFeatureCollection-subset}{\code{CFFeatureCollection$subset()}}
     \item \href{#method-CFFeatureCollection-find_by_name}{\code{CFFeatureCollection$find_by_name()}}
+    \item \href{#method-CFFeatureCollection-write_zarr}{\code{CFFeatureCollection$write_zarr()}}
     \item \href{#method-CFFeatureCollection-clone}{\code{CFFeatureCollection$clone()}}
   }
 }
@@ -127,12 +134,12 @@ collection: a named integer vector with elements \code{features}, \code{profiles
 \if{html}{\out{<a id="method-CFFeatureCollection-initialize"></a>}}
 \if{latex}{\out{\hypertarget{method-CFFeatureCollection-initialize}{}}}
 \subsection{\code{CFFeatureCollection$new()}}{
-  Create a new feature collection from the variables in the
+  Create a new feature collection from variables in the
 root group of a netCDF resource. This method is called by
 \code{\link[=open_ncdf]{open_ncdf()}}; it is not useful to call it directly.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFFeatureCollection$new(grp, featureType)}
+    \preformatted{CFFeatureCollection$new(grp, featureType, vars)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -140,6 +147,7 @@ root group of a netCDF resource. This method is called by
     \describe{
       \item{\code{grp}}{The root \link{CFGroup} of the data set.}
       \item{\code{featureType}}{The value of the \code{featureType} attribute.}
+      \item{\code{vars}}{A list with the \link{NCVariable} instances of the collection.}
     }
     \if{html}{\out{</div>}}
   }
@@ -373,6 +381,68 @@ value of the variable with a \code{cf_role} attribute.}
   \subsection{Returns}{
     A \link{CFFeatureVariable} or \link{CFFeature} instance, or \code{NULL} when
 there is no variable or feature with the name.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-CFFeatureCollection-write_zarr"></a>}}
+\if{latex}{\out{\hypertarget{method-CFFeatureCollection-write_zarr}{}}}
+\subsection{\code{CFFeatureCollection$write_zarr()}}{
+  Write the collection to a Zarr store as a table, using
+the \code{table} convention of package \code{zarr.conventions}. The table is
+created in a new group below \code{grp}. This method is called by
+\code{CFDataset$zarr()} for the entire collection, which also sets the
+global attributes of the netCDF resource on \code{grp}, but it may also be
+called on a subset of the collection.
+
+The table is the observation table of the collection: one row per
+observation, with a column for every variable of the collection, as
+in method \code{observations()} with all variables. The values of the
+variables of the features (and profiles) are repeated for each of
+their observations. Features without observations are therefore not
+written.
+
+The \code{featureType} of the collection is set on the group of the table,
+the attributes of the netCDF variables on the nodes of their columns,
+except the attributes that describe how the data is stored in netCDF:
+the ragged array attributes \code{sample_dimension} and
+\code{instance_dimension}, \code{coordinates}, \verb{_ChunkSizes}, and the packing and
+missing value attributes \code{scale_factor}, \code{add_offset}, \verb{_FillValue},
+\code{missing_value} and \verb{_Unsigned}. Columns have the data type of their
+netCDF variable, except that packed data is unpacked to the data type
+of its packing attributes, and integer data that does not fit the R
+integer type (unsigned 32-bit and 64-bit integers) is written as
+double precision floating point values. Missing values are encoded by
+the \code{table} convention. The \code{valid_min}, \code{valid_max} and \code{valid_range}
+attributes are recorded as a single \code{valid_range} attribute, in
+unpacked units; data outside of the valid range is missing in the
+table. A \code{description} attribute becomes the description of the
+column.
+
+The \code{cf_role} attributes are retained: they identify the columns that
+identify the features. Variables with CF time units are written as
+their numeric offsets, with their \code{units} and \code{calendar} attributes.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CFFeatureCollection$write_zarr(grp, name = self$name)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{grp}}{The \code{zarr_group} below which to create the group of the table.}
+      \item{\code{name}}{Optional. The name of the group of the table. The default
+is the name of the collection.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Details}{
+    An error is thrown when package \code{zarr.conventions} is not
+installed, when the collection has no observations, or when \code{grp}
+already has a node with the name of the table.
+  }
+  \subsection{Returns}{
+    The \code{zarr_convention_table} instance of the table, invisibly.
   }
 }
 

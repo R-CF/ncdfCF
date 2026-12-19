@@ -36,8 +36,10 @@ CFDataset <- R6::R6Class("CFDataset",
     #'   CORDEX climate projection data.
     file_type = "Generic netCDF data",
 
-    #' @field collection The [CFFeatureCollection] of a netCDF resource that uses
-    #'   a discrete sampling geometry, `NULL` otherwise.
+    #' @field collection A named list with the [CFFeatureCollection] instances
+    #'   of a netCDF resource that uses a discrete sampling geometry, `NULL`
+    #'   otherwise. Most resources have a single collection; the list is named
+    #'   after the collections.
     collection = NULL,
 
     #' @description Create an instance of this class. Do not instantiate this
@@ -68,6 +70,8 @@ CFDataset <- R6::R6Class("CFDataset",
       cat("Resource   :", private$.res$uri %||% "(virtual)", "\n")
       cat("Format     :", private$.format, "\n")
       cat("Collection :", self$file_type, "\n")
+      if (length(self$collection))
+        cat("Collections:", paste(names(self$collection), collapse = ", "), "\n")
       cat("Conventions:", self$conventions, "\n")
 
       if (private$.format == "netcdf4")
@@ -145,9 +149,10 @@ CFDataset <- R6::R6Class("CFDataset",
     #' @return The object with the provided name. If the object is not found,
     #'   returns `NULL`.
     find_by_name = function(name) {
-      self$root$find_by_name(name) %||%
-        (if (!is.null(self$collection)) self$collection$find_by_name(name)) %||%
-        self$root$NC$find_by_name(name)
+      found <- self$root$find_by_name(name)
+      for (fc in self$collection)
+        found <- found %||% fc$find_by_name(name)
+      found %||% self$root$NC$find_by_name(name)
     },
 
     #' @description This method lists the CF data variables located in this
@@ -312,14 +317,24 @@ CFDataset <- R6::R6Class("CFDataset",
       invisible(self)
     },
 
-    #' @description Save the data set to a Zarr store with GeoZarr conventions,
-    #'   including its subordinate objects such as attributes, data variables,
-    #'   axes, CRS, etc. Every principal `CFVariable` will become a
+    #' @description Save the data set to a Zarr store.
+    #'
+    #'   Regular data sets with gridded data will be encoded with GeoZarr
+    #'   conventions, including its subordinate objects such as attributes, data
+    #'   variables, axes, CRS, etc. Every principal `CFVariable` will become a
     #'   `geozarr_array` and every `CFGroup` a `zarr_group`. Ancillary data
     #'   variables will typically become a `zarr_array`, i.e. an array not
     #'   having GeoZarr convention attributes. Axes with regular coordinate
     #'   values will be stored in the attributes, saving space and reducing the
     #'   number of such ancillary arrays.
+    #'
+    #'   Data sets having discrete sampling geometries will be encoded as a
+    #'   table, using the `table` convention of package `zarr.conventions`.
+    #'   The global attributes of the data set are set on the anchor group and
+    #'   each collection is written as a table in a group below it, named after
+    #'   the collection. A table has a row for every observation and a column
+    #'   for every variable of the collection, with the attributes of the
+    #'   variables. See `CFFeatureCollection$write_zarr()` for details.
     #'
     #' @details The data set will have the same hierarchy in the Zarr store as
     #'   in this data set, possibly anchored in some subgroup inside the Zarr
@@ -346,6 +361,10 @@ CFDataset <- R6::R6Class("CFDataset",
     #'   ancillary variables, external variables, etc. The `external` and
     #'   `geolocation` arguments to this method can be used to specify where the
     #'   different objects will be located in the Zarr store.
+    #'
+    #'   An error is thrown when the package that is required for writing the
+    #'   data set, `geozarr` for gridded data or `zarr.conventions` for
+    #'   discrete sampling geometries, is not installed.
     #' @param zarr Optional. Fully-qualified file name or URI indicating where
     #'   to save the data set to, or a `zarr` object. If a file name or URI, it
     #'   must point to an existing Zarr store where the data from this data set
@@ -362,19 +381,21 @@ CFDataset <- R6::R6Class("CFDataset",
     #'   anchor group for this data set, in which case argument `zarr` must be a
     #'   `zarr` object. If the `zarr` argument is not provided, this argument
     #'   will be ignored.
-    #' @param external,geolocation Optional. A character string that gives the
-    #'   group in the Zarr store, relative to the `anchor_group`, where to store
-    #'   external coordinate arrays and geolocation arrays, respectively. These
-    #'   objects are typically shared between multiple Zarr arrays. The default
-    #'   value for the arguments is `"coordinates"` and `"geolocation`,
-    #'   repectively, i.e. groups located under the `anchor_group`. Starting the
-    #'   path on these arguments with `".."` allows one to locate these shared
-    #'   resources outside of the data set hierarchy indicated by the
-    #'   `anchor_group` argument. Any locations that do not exist will be
-    #'   created in the Zarr store.
+    #' @param external,geolocation Optional. For gridded data only. A character
+    #'   string that gives the group in the Zarr store, relative to the
+    #'   `anchor_group`, where to store external coordinate arrays and
+    #'   geolocation arrays, respectively. These objects are typically shared
+    #'   between multiple Zarr arrays. The default value for the arguments is
+    #'   `"coordinates"` and `"geolocation`, repectively, i.e. groups located
+    #'   under the `anchor_group`. Starting the path on these arguments with
+    #'   `".."` allows one to locate these shared resources outside of the data
+    #'   set hierarchy indicated by the `anchor_group` argument. Any locations
+    #'   that do not exist will be created in the Zarr store.
     #' @return The `zarr` object to which the data set was written.
-    geozarr = function(zarr, anchor_group = "/", external = "coordinates", geolocation = "geolocation") {
-      .check_geozarr_package()
+    zarr = function(zarr, anchor_group = "/", external = "coordinates", geolocation = "geolocation") {
+      # Gridded data is written with geozarr, discrete sampling geometries with
+      # the table convention of zarr.conventions. Both packages import zarr.
+      .check_package(if (is.null(self$collection)) "geozarr" else "zarr.conventions")
 
       # Get the `zarr` object, possibly in a new Zarr store
       if (missing(zarr)) {
@@ -416,8 +437,18 @@ CFDataset <- R6::R6Class("CFDataset",
           anchor_group <- target_group
       }
 
-      # Write the root group of this data set, iterate over contained objects
-      self$root$write_geozarr(anchor_group, external, geolocation)
+      if (is.null(self$collection))
+        # Write the root group of this data set, iterate over contained objects
+        self$root$write_geozarr(anchor_group, external, geolocation)
+      else {
+        # Global attributes on the anchor group, the table in a group below it
+        atts <- self$root$attributes_as_list("zarr_conventions")
+        for (nm in names(atts))
+          anchor_group$set_attribute(nm, atts[[nm]])
+        anchor_group$save()
+        for (fc in self$collection)
+          fc$write_zarr(anchor_group)
+      }
 
       z
     }
