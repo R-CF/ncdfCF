@@ -64,7 +64,7 @@ Collate:
     'zarr.R'
     'zzz.R'
 Suggests: 
-    geozarr (>= 0.4.0),
+    geozarr (>= 0.4.0.9000),
     ggplot2,
     knitr,
     rmarkdown,
@@ -73,9 +73,11 @@ Suggests:
     testthat (>= 3.0.0),
     units,
     xml2,
-    zarr (>= 1.0.2),
+    zarr (>= 1.0.2.9000),
     zarr.conventions
 Remotes:
+    R-CF/geozarr,
+    R-CF/zarr,
     R-CF/zarr.conventions
 VignetteBuilder: knitr
 Depends: 

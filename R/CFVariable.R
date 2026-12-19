@@ -1483,7 +1483,7 @@ CFVariable <- R6::R6Class("CFVariable",
       # Attributes that are structural are written inline with the Zarr array
       # so filter them out before writing. Leave a few that are descriptive of
       # the data, such as units.
-      atts <- self$attributes_as_list(delete = c("coords", "grid_mapping", "valid_min", "valid_max"))
+      atts <- self$attributes_as_list(delete = c("coordinates", "grid_mapping", "valid_min", "valid_max"))
 
       # The Zarr fill value is the default for the data type. CF missing data
       # attributes are translated, see `.cf_missing_encoding()`.

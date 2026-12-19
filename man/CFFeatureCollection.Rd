@@ -442,7 +442,7 @@ installed, when the collection has no observations, or when \code{grp}
 already has a node with the name of the table.
   }
   \subsection{Returns}{
-    The \code{zarr_convention_table} instance of the table, invisibly.
+    The \code{zarr_table} instance of the table, invisibly.
   }
 }
 

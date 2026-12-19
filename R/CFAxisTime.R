@@ -402,7 +402,7 @@ CFAxisTime <- R6::R6Class("CFAxisTime",
     #' @return A named `list` of attributes.
     geozarr_attributes = function() {
       atts <- super$geozarr_attributes()
-      atts[c("calendar", "climatology_bounds")] <- NULL
+      atts[c("calendar", "climatology")] <- NULL
       atts
     },
 
@@ -418,7 +418,7 @@ CFAxisTime <- R6::R6Class("CFAxisTime",
     geozarr_coordinates = function(grp) {
       len <- self$length
       vals <- self$time$offsets
-      dir <- if (len == 1L) "OTHER" else "FUTURE"
+      dir <- "FUTURE" # also for a single time step
 
       unit <- private$.tm$unit
       cal <- private$.tm$calendar
@@ -428,11 +428,10 @@ CFAxisTime <- R6::R6Class("CFAxisTime",
       if (epoch_time != "00:00:00")
         epoch <- paste(epoch, epoch_time, sep = "T")
 
-      # Attributes that are structural are by the convention being used
-      # so filter them out before writing. Add the reworked attributes.
+      # Attributes that are covered by the convention are left out; the time
+      # definition is a field of the coordinates, also when the coordinate
+      # values are written to a Zarr array.
       atts <- self$geozarr_attributes()
-      atts$unit <- unit
-      atts$epoch <- epoch
 
       # Boundary values
       bnds <- private$.bounds$values
@@ -465,11 +464,6 @@ CFAxisTime <- R6::R6Class("CFAxisTime",
           new_array$write(vals)
         }
       }
-
-      # Filter some more attributes that we don't want inlined
-      atts$unit <- NULL
-      atts$calendar <- NULL
-      atts$epoch <- NULL
 
       geozarr::CoordinatesTime$new(self$name, dir, unit, epoch, calendar, vals, bnds, atts)
     }

@@ -37,5 +37,7 @@ combined along a new dimension.
 The \code{CFVariable} axes have to be compatible with those of the GeoZarr array.
 Specifically, the values of the (active) coordinates of each axis have to be
 a contiguous subset of the corresponding axis (by position) of the GeoZarr
-array.
+array. A discrete axis has no coordinate values: it is ordinal in the GeoZarr
+array and it has to have the same length as the axis of the array. An error
+is thrown if an axis does not meet these conditions.
 }

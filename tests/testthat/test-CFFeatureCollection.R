@@ -586,7 +586,7 @@ test_that("write_zarr() does not write the ragged array variables", {
 test_that("write_zarr() drops the netCDF storage attributes", {
   skip_if_not_installed("zarr.conventions")
   tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
-  expect_named(.col_atts(tbl, "temp"), c("description", "units"), ignore.order = TRUE)
+  expect_named(.col_atts(tbl, "temp"), "units")
   expect_named(.col_atts(tbl, "rh"), c("units", "valid_range"), ignore.order = TRUE)
   expect_named(.col_atts(tbl, "flag"), "long_name")
 })
@@ -615,7 +615,8 @@ test_that("write_zarr() keeps the netCDF data types", {
 test_that("write_zarr() uses a description attribute as the column description", {
   skip_if_not_installed("zarr.conventions")
   tbl <- .zarr_table(.fc(.dsg_ts_encoded()))
-  expect_equal(tbl$column_node("temp")$attribute("description"), "Air temperature")
+  expect_equal(tbl$column_node("temp")$attribute("table:description"), "Air temperature")
+  expect_null(tbl$column_node("temp")$attribute("description"))
 })
 
 test_that("write_zarr() releases the table", {

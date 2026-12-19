@@ -187,7 +187,9 @@ aggregate_geozarr <- function(x, location, along = NULL, var = NULL, name = NULL
 #' The `CFVariable` axes have to be compatible with those of the GeoZarr array.
 #' Specifically, the values of the (active) coordinates of each axis have to be
 #' a contiguous subset of the corresponding axis (by position) of the GeoZarr
-#' array.
+#' array. A discrete axis has no coordinate values: it is ordinal in the GeoZarr
+#' array and it has to have the same length as the axis of the array. An error
+#' is thrown if an axis does not meet these conditions.
 #'
 #' @param var A `CFVariable` instance to copy the data from.
 #' @param geozarr A `geozarr_array` instance to copy data to.
@@ -217,7 +219,16 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   # Resolve indexing per axis
   selection <- lapply(names(axes), function(axis_name) {
     gza_crds <- axes[[axis_name]]$coordinates
-    var_crds <- var_axes[[match(axis_name, var_names)]]$values
+    var_ax <- var_axes[[match(axis_name, var_names)]]
+
+    # A discrete axis is ordinal: placed by position, as it is never aggregated along
+    if (inherits(var_ax, "CFAxisDiscrete")) {
+      if (var_ax$length != gza_crds$length)
+        stop('Discrete axis "', axis_name, '" does not have the same length as the GeoZarr array axis', call. = FALSE)
+      return(c(1L, var_ax$length))
+    }
+
+    var_crds <- var_ax$values
 
     target <- if (inherits(gza_crds, 'CoordinatesTime')) gza_crds$offsets
               else gza_crds$values
@@ -416,7 +427,9 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   atts <- .merge_attributes(lapply(ax, function(a) a$geozarr_attributes()),
                             paste0("Attributes of axis '", name, "'"))
 
-  out <- list(coordinates = crds$values,
+  # A discrete axis is ordinal: no coordinates, only a length
+  out <- list(coordinates = if (!is_discrete) crds$values,
+              length = if (is_discrete) first$length,
               boundaries = crds$boundaries,
               attributes = if (length(atts)) atts,
               abbreviation = if (nzchar(first$orientation)) first$orientation,
@@ -426,7 +439,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
     out$unit <- defs[[1L]]$unit
     out$calendar <- defs[[1L]]$calendar
     out$epoch <- defs[[1L]]$epoch
-  } else if (!is_char)
+  } else if (!is_char && !is_discrete)
     out$unit <- .axis_unit(first)
   Filter(Negate(is.null), out)
 }
@@ -823,7 +836,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
 
   # Attributes, last one wins
   atts <- lapply(vars, function(v)
-    v$attributes_as_list(delete = c("coords", "grid_mapping", "actual_range",
+    v$attributes_as_list(delete = c("coordinates", "grid_mapping", "actual_range",
                                     "valid_range", "valid_min", "valid_max")))
   merged <- .merge_attributes(atts, "Attributes of the data variables")
   for (nm in names(merged))

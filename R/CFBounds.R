@@ -224,14 +224,15 @@ CFBounds <- R6::R6Class("CFBounds",
     #' @param dims Character vector with the dimension names of the object that
     #'   these boundary values pertain to. The vertex dimension, named
     #'   `"bnds"` for 2 vertices and `"vertices"` otherwise, is prepended.
+    #' @param unit Optional character string. The unit to record in attribute
+    #'   "unit" of the array. Omit it for the boundary values of an axis: their
+    #'   unit and time definition are fields of the coordinates in the `cs`
+    #'   convention. The CF attributes "units" and "calendar" are never written.
     #' @return Self, invisibly.
-    write_geozarr = function(grp, name, dims) {
+    write_geozarr = function(grp, name, dims, unit = NULL) {
       vtx <- if (self$vertices == 2L) "bnds" else "vertices"
-      atts <- self$attributes_as_list()
-      units <- atts$units
-      if (!is.null(units) && (grepl("^degree(s?)(_?)(east|E)$", units) ||
-                              grepl("^degree(s?)(_?)(north|N)$", units)))
-        atts$units <- "degree"
+      atts <- self$attributes_as_list(delete = c("units", "calendar"))
+      atts$unit <- unit
       .write_zarr_array(grp, name, self, self$values, c(vtx, dims), atts)
       invisible(self)
     }

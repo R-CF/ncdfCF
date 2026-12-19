@@ -34,6 +34,7 @@ vector, or labels for every axis element if they have been set.}
     \item \href{#method-CFAxisDiscrete-subset}{\code{CFAxisDiscrete$subset()}}
     \item \href{#method-CFAxisDiscrete-append}{\code{CFAxisDiscrete$append()}}
     \item \href{#method-CFAxisDiscrete-write}{\code{CFAxisDiscrete$write()}}
+    \item \href{#method-CFAxisDiscrete-geozarr_coordinates}{\code{CFAxisDiscrete$geozarr_coordinates()}}
   }
 }
 \if{html}{\out{<details><summary>Inherited methods</summary>
@@ -58,7 +59,6 @@ vector, or labels for every axis element if they have been set.}
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="detach"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-detach'><code>CFAxis$detach()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="geozarr_attributes"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-geozarr_attributes'><code>CFAxis$geozarr_attributes()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="geozarr_axis"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-geozarr_axis'><code>CFAxis$geozarr_axis()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="geozarr_coordinates"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-geozarr_coordinates'><code>CFAxis$geozarr_coordinates()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="identical"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-identical'><code>CFAxis$identical()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="peek"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-peek'><code>CFAxis$peek()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="shard"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-shard'><code>CFAxis$shard()</code></a></span></li>
@@ -285,6 +285,30 @@ have any attributes or values to write.
   }
   \subsection{Returns}{
     Self, invisibly.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-CFAxisDiscrete-geozarr_coordinates"></a>}}
+\if{latex}{\out{\hypertarget{method-CFAxisDiscrete-geozarr_coordinates}{}}}
+\subsection{\code{CFAxisDiscrete$geozarr_coordinates()}}{
+  Create the GeoZarr coordinates for this axis. A discrete
+axis is an ordinal axis in the \code{cs} convention: it has no coordinate
+values.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CFAxisDiscrete$geozarr_coordinates(grp)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{grp}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    An instance of \link[geozarr:CoordinatesOrdinal]{geozarr::CoordinatesOrdinal}.
   }
 }
 

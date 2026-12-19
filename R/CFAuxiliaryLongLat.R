@@ -335,8 +335,8 @@ CFAuxiliaryLongLat <- R6::R6Class("CFAuxiliaryLongLat",
         dims <- vapply(lon$axes[1L:2L], function(ax) ax$name, character(1L), USE.NAMES = FALSE)
 
       atts <- function(v) {
-        a <- v$attributes_as_list(delete = "bounds")
-        a$units <- "degree"
+        a <- v$attributes_as_list(delete = c("bounds", "units"))
+        a$unit <- "degree"
         a
       }
       .write_zarr_array(grp, lon$name, lon, private$get_lon_values(), dims, atts(lon))
@@ -346,8 +346,8 @@ CFAuxiliaryLongLat <- R6::R6Class("CFAuxiliaryLongLat",
       bt <- private$.boundsLat
       has_bnds <- !is.null(bl) && !is.null(bt)
       if (has_bnds) {
-        bl$write_geozarr(grp, bl$name, dims)
-        bt$write_geozarr(grp, bt$name, dims)
+        bl$write_geozarr(grp, bl$name, dims, unit = "degree")
+        bt$write_geozarr(grp, bt$name, dims, unit = "degree")
       }
 
       # References relative to the data array: ".." is its group `from`

@@ -562,8 +562,10 @@ name of the axis if it is irregular and long.}
 \if{latex}{\out{\hypertarget{method-CFAxis-geozarr_attributes}{}}}
 \subsection{\code{CFAxis$geozarr_attributes()}}{
   The attributes of this axis that are written with the
-GeoZarr coordinates of the axis. Attributes that are structural and are
-managed by the GeoZarr convention are left out.
+GeoZarr coordinates of the axis. Attributes that are covered by fields
+of the \code{cs} convention (axis abbreviation, unit, boundaries, parametric
+formula) are left out, as is "actual_range", which follows from the
+coordinate values.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{CFAxis$geozarr_attributes()}

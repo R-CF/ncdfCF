@@ -206,3 +206,15 @@ test_that("A NC_CHAR data variable larger than the memory limit is read in chunk
   expect_warning(win <- nm$read_window(3L, 5L), "exceeding the memory limit")
   expect_equal(as.vector(win), sprintf("s%02d", 3:7))
 })
+
+test_that("a climatology bounds variable is not a data variable", {
+  fn <- .write_nc(c(time = 2L, nv = 2L), list(
+    list(name = "time", type = "NC_DOUBLE", dims = "time", data = c(15, 45),
+         atts = list(units = "days since 2000-01-01", climatology = "climatology_bnds")),
+    list(name = "climatology_bnds", type = "NC_DOUBLE", dims = c("nv", "time"),
+         data = rbind(c(0, 31), c(31, 60))),
+    list(name = "v", type = "NC_FLOAT", dims = "time", data = c(1, 2),
+         atts = list(cell_methods = "time: mean within years time: mean over years"))))
+  ds <- open_ncdf(fn)
+  expect_equal(ds$var_names, "v")
+})

@@ -271,16 +271,18 @@ peek_ncdf <- function(resource) {
 }
 
 # Full names of the NC variables that are referenced from a "bounds" or
-# "climatology_bounds" attribute of another NC variable.
+# "climatology" attribute of another NC variable.
 .boundsVariables <- function(ncvars) {
   unlist(lapply(ncvars, function(v) {
     nm <- v$attribute("bounds")
-    if (length(nm) > 1L || !is.character(nm) || is.na(nm)) # "bounds" attribute may have other information such as lat/long
-      nm <- v$attribute("climatology_bounds")
+    clim <- length(nm) > 1L || !is.character(nm) || is.na(nm) # "bounds" attribute may have other information such as lat/long
+    if (clim)
+      nm <- v$attribute("climatology")
     if (is.character(nm) && length(nm) == 1L && !is.na(nm)) {
       obj <- v$group$find_by_name(nm)
       if (inherits(obj, "NCVariable")) obj$fullname
-      else warning("Unmatched `bounds` value '", nm, "' found in variable '", v$name, "'", call. = FALSE)
+      else if (!clim) # An unmatched climatology is reported when the time axis is made
+        warning("Unmatched `bounds` value '", nm, "' found in variable '", v$name, "'", call. = FALSE)
     }
   }), use.names = FALSE)
 }

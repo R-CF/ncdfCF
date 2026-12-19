@@ -430,11 +430,14 @@ CFAxis <- R6::R6Class("CFAxis",
     },
 
     #' @description The attributes of this axis that are written with the
-    #'   GeoZarr coordinates of the axis. Attributes that are structural and are
-    #'   managed by the GeoZarr convention are left out.
+    #'   GeoZarr coordinates of the axis. Attributes that are covered by fields
+    #'   of the `cs` convention (axis abbreviation, unit, boundaries, parametric
+    #'   formula) are left out, as is "actual_range", which follows from the
+    #'   coordinate values.
     #' @return A named `list` of attributes.
     geozarr_attributes = function() {
-      self$attributes_as_list(delete = c("axis", "bounds", "units", "actual_range"))
+      self$attributes_as_list(delete = c("axis", "units", "bounds", "coordinate_defines", "actual_range",
+                                         "formula_terms", "computed_standard_name"))
     },
 
     #' @description Create the GeoZarr coordinates for this axis. If the
@@ -450,7 +453,8 @@ CFAxis <- R6::R6Class("CFAxis",
       len <- self$length
       orient <- self$orientation
       vals <- self$values
-      dir <- if (len == 1L || !nzchar(orient) || !is.numeric(vals)) "OTHER"
+      # The direction is that of the axis, also when it has a single value
+      dir <- if (!nzchar(orient) || !is.numeric(vals)) "OTHER"
       else switch(orient, # CFAxisTime and CFAxisVertical override
                   X = "EAST",
                   Y = "NORTH")

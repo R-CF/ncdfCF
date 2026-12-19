@@ -81,7 +81,7 @@ test_that("Bounds need an integer id of their owner to be written", {
   expect_error(b$write("x"), "Must have integer id")
 })
 
-test_that("Bounds of longitude and latitude are written to Zarr in degrees", {
+test_that("Bounds of an axis are written to Zarr without unit attributes", {
   skip_if_not_installed("zarr")
   skip_if_not_installed("geozarr")
   lon <- seq(0.5, 39.5, by = 1) + c(0, rep(0.1, 39))
@@ -95,5 +95,10 @@ test_that("Bounds of longitude and latitude are written to Zarr in degrees", {
   z <- open_ncdf(fn)$zarr()
   b <- z$get_node("/coordinates/lon_bounds")
   expect_false(is.null(b))
-  expect_equal(b$attributes$units, "degree")
+  # The unit is a field of the coordinates in the cs convention
+  expect_null(b$attributes$units)
+  expect_null(b$attributes$unit)
+  lon_crd <- z$get_node("/v")$attributes$cs$crs[[1L]]$axes$lon$coordinates[[1L]]
+  expect_equal(lon_crd$unit, "degree")
+  expect_equal(lon_crd$boundaries$external$ref$node, "../coordinates/lon_bounds")
 })

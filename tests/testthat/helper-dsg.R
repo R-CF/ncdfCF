@@ -240,6 +240,7 @@
 # The attributes of column `nm` of table `tbl`, without those of the `table`
 # convention.
 .col_atts <- function(tbl, nm) {
+  # The CF attributes of a column, without the properties of the table convention
   atts <- tbl$column_node(nm)$attributes
-  atts[setdiff(names(atts), c("zarr_conventions", "type", "missing_value"))]
+  atts[names(atts) != "zarr_conventions" & !startsWith(names(atts), "table:")]
 }

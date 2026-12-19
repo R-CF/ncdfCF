@@ -173,6 +173,15 @@ CFAxisDiscrete <- R6::R6Class("CFAxisDiscrete",
       lapply(private$.aux, function(l) {l$dimid <- private$.dimid; l$write()})
 
       invisible(self)
+    },
+
+    #' @description Create the GeoZarr coordinates for this axis. A discrete
+    #'   axis is an ordinal axis in the `cs` convention: it has no coordinate
+    #'   values.
+    #' @param grp Not used.
+    #' @return An instance of [geozarr::CoordinatesOrdinal].
+    geozarr_coordinates = function(grp) {
+      geozarr::CoordinatesOrdinal$new(self$name, "OTHER", as.integer(self$length))
     }
   ),
   active = list(

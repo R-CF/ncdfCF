@@ -1655,3 +1655,116 @@ test_that("export entry starts with a UTC ISO 8601 stamp", {
   expect_match(.history_entry("Exported"),
                "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z ncdfCF [0-9.]+: Exported$")
 })
+
+# GeoZarr export of axes: attributes covered by the cs convention ------------
+
+# A netCDF file with a variable "v" over a longitude axis of 2, a discrete
+# "station" axis of 3 (no coordinate variable) and a time axis with offsets
+# `times`. `atts` are extra attributes of the time coordinate variable.
+# v[lon, station, time] is 100 * lon + 10 * station + time.
+make_station_nc <- function(times = c(0, 1, 3), atts = list()) {
+  .write_nc(c(lon = 2L, station = 3L, time = length(times)), list(
+    list(name = "lon", type = "NC_DOUBLE", dims = "lon", data = c(10, 11),
+         atts = list(units = "degrees_east", standard_name = "longitude", axis = "X")),
+    list(name = "time", type = "NC_DOUBLE", dims = "time", data = times,
+         atts = c(list(units = "days since 2000-01-01", calendar = "standard", axis = "T"), atts)),
+    list(name = "v", type = "NC_DOUBLE", dims = c("lon", "station", "time"),
+         data = outer(outer(100 * (1:2), 10 * (1:3), "+"), times, "+"))))
+}
+
+cs_axis <- function(arr, name) {
+  for (crs in arr$metadata$attributes$cs$crs)
+    if (!is.null(crs$axes[[name]])) return(crs$axes[[name]])
+  NULL
+}
+
+test_that("write_geozarr() writes a discrete axis as an ordinal axis", {
+  skip_if_not_installed("geozarr")
+  z <- open_ncdf(make_station_nc())$zarr()
+  expect_length(cs_axis(z$get_node("/v"), "station"), 0L)
+})
+
+test_that("write_geozarr() writes the time definition of external time coordinates in cs only", {
+  skip_if_not_installed("geozarr")
+  times <- cumsum(c(0, rep(c(1, 2), 20)))
+  z <- open_ncdf(make_station_nc(times))$zarr()
+  t <- z$get_node("/coordinates/time")
+  expect_false(is.null(t))
+  expect_false(any(c("unit", "units", "epoch", "calendar") %in% names(t$attributes)))
+  crd <- cs_axis(z$get_node("/v"), "time")$coordinates[[1L]]
+  expect_equal(crd$time$unit, "day")
+  expect_equal(crd$time$epoch, "2000-01-01")
+})
+
+test_that("write_geozarr() leaves out attributes of coordinates that cs covers", {
+  skip_if_not_installed("geozarr")
+  z <- open_ncdf(make_station_nc(atts = list(coordinate_defines = "point", long_name = "time")))$zarr()
+  atts <- cs_axis(z$get_node("/v"), "time")$coordinates[[1L]]$attributes
+  expect_equal(atts$long_name, "time")
+  expect_false(any(c("coordinate_defines", "axis", "units", "calendar") %in% names(atts)))
+})
+
+test_that(".aggregate_axes() gives a discrete axis a length and no coordinates", {
+  res <- .aggregate_axes(open_vars(c(make_station_nc(0:2), make_station_nc(3:5)))$vars, "time")
+  expect_equal(res$station$length, 3L)
+  expect_null(res$station$coordinates)
+  expect_null(res$station$unit)
+})
+
+test_that("aggregate_geozarr() places data on a discrete axis by position", {
+  skip_if_not_installed("geozarr")
+  z <- zarr::create_zarr()
+  gza <- aggregate_geozarr(c(make_station_nc(3:5), make_station_nc(0:2)), z$add_group("/", "g"))
+  expect_equal(gza$shape, c(2L, 3L, 6L))
+  expect_s3_class(gza$coordinate_system$axes$station$coordinates, "CoordinatesOrdinal")
+  expect_equal(unname(gza[1L, 2L, ]), 120 + 0:5)
+})
+
+test_that("copy_to_geozarr() fails when a discrete axis differs in length", {
+  skip_if_not_installed("geozarr")
+  grp <- zarr::create_zarr()$add_group("/", "g")
+  gza <- geozarr::create_geozarr_array("v", grp, data_type = "float64",
+    axes = list(lon = list(coordinates = c(10, 11), abbreviation = "X", unit = "degree"),
+                station = list(length = 4L),
+                time = list(coordinates = c(0, 1, 3), abbreviation = "T", unit = "days",
+                            calendar = "standard", epoch = "2000-01-01")))
+  ds <- open_ncdf(make_station_nc())
+  expect_error(copy_to_geozarr(ds[["v"]], gza),
+               'Discrete axis "station" does not have the same length as the GeoZarr array axis')
+})
+
+test_that("write_geozarr() writes geolocation boundary arrays with unit degree", {
+  skip_if_not_installed("geozarr")
+  fn <- .write_nc(c(x = 2L, y = 2L, nv = 4L), list(
+    list(name = "lon", type = "NC_DOUBLE", dims = c("x", "y"), data = matrix(c(10, 11, 10, 11), 2L),
+         atts = list(units = "degrees_east", standard_name = "longitude", bounds = "lon_bnds")),
+    list(name = "lat", type = "NC_DOUBLE", dims = c("x", "y"), data = matrix(c(50, 50, 51, 51), 2L),
+         atts = list(units = "degrees_north", standard_name = "latitude", bounds = "lat_bnds")),
+    list(name = "lon_bnds", type = "NC_DOUBLE", dims = c("nv", "x", "y"),
+         data = array(rep(c(9.5, 10.5, 10.5, 9.5), 4) + rep(c(0, 1, 0, 1), each = 4), c(4L, 2L, 2L))),
+    list(name = "lat_bnds", type = "NC_DOUBLE", dims = c("nv", "x", "y"),
+         data = array(rep(c(49.5, 49.5, 50.5, 50.5), 4) + rep(c(0, 0, 1, 1), each = 4), c(4L, 2L, 2L))),
+    list(name = "v", type = "NC_FLOAT", dims = c("x", "y"), data = matrix(1:4, 2L),
+         atts = list(coordinates = "lat lon"))))
+  z <- open_ncdf(fn)$zarr()
+  for (nm in c("lon", "lat", "lon_bnds", "lat_bnds")) {
+    a <- z$get_node(paste0("/geolocation/", nm))
+    expect_equal(a$attributes$unit, "degree")
+    expect_null(a$attributes$units)
+  }
+})
+
+test_that("write_geozarr() gives axes with a single value the direction of the axis", {
+  skip_if_not_installed("geozarr")
+  fn <- .write_nc(c(lon = 1L, lat = 2L, time = 1L), list(
+    list(name = "lon", type = "NC_DOUBLE", dims = "lon", data = 10,
+         atts = list(units = "degrees_east", standard_name = "longitude", axis = "X")),
+    list(name = "lat", type = "NC_DOUBLE", dims = "lat", data = c(50, 51),
+         atts = list(units = "degrees_north", standard_name = "latitude", axis = "Y")),
+    list(name = "time", type = "NC_DOUBLE", dims = "time", data = 0,
+         atts = list(units = "days since 2000-01-01", axis = "T")),
+    list(name = "v", type = "NC_FLOAT", dims = c("lon", "lat", "time"), data = array(1:2, c(1L, 2L, 1L)))))
+  v <- open_ncdf(fn)$zarr()$get_node("/v")
+  expect_equal(cs_axis(v, "lon")$coordinates[[1L]]$direction, "EAST")
+  expect_equal(cs_axis(v, "time")$coordinates[[1L]]$direction, "FUTURE")
+})

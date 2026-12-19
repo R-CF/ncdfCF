@@ -277,7 +277,7 @@ group, unless a node with the indicated name already exists in the
 group.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFBounds$write_geozarr(grp, name, dims)}
+    \preformatted{CFBounds$write_geozarr(grp, name, dims, unit = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -288,6 +288,10 @@ group.
       \item{\code{dims}}{Character vector with the dimension names of the object that
 these boundary values pertain to. The vertex dimension, named
 \code{"bnds"} for 2 vertices and \code{"vertices"} otherwise, is prepended.}
+      \item{\code{unit}}{Optional character string. The unit to record in attribute
+"unit" of the array. Omit it for the boundary values of an axis: their
+unit and time definition are fields of the coordinates in the \code{cs}
+convention. The CF attributes "units" and "calendar" are never written.}
     }
     \if{html}{\out{</div>}}
   }
