@@ -131,8 +131,9 @@ the "standard_name" attribute, or return all objects that have such the
 <li><p><code>has_subgroups()</code>: Indicates if the data set has subgroups below the root
 group.</p></li>
 <li><p><code>hierarchy()</code>: Prints the group hierarchy in the data set to the console.</p></li>
-<li><p><code>geozarr()</code>: (requires the <code>geozarr</code> package) Convert the entire data set
-to a Zarr store, using GeoZarr conventions.</p></li>
+<li><p><code>zarr()</code>: Convert the entire data set to a Zarr store, using GeoZarr
+conventions (requires the <code>geozarr</code> package) or, for a discrete sampling
+geometry, the <code>table</code> convention (requires the <code>zarr.conventions</code> package).</p></li>
 </ul><p><em><strong>S3 methods for CFDataset</strong></em></p><ul><li><p><code><a href="https://rdrr.io/r/base/names.html" class="external-link">names()</a></code>: Vector of names of the data variables in the data set.</p></li>
 <li><p><code><a href="dimnames.html">dimnames()</a></code>: Vector of names of the axes in the data set.</p></li>
 <li><p><code><a href="groups.html">groups()</a></code>: Vector of groups defined in the data set.</p></li>

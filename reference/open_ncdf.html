@@ -83,11 +83,22 @@ errored upon reading.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A netCDF resource with a discrete sampling geometry, identified by a valid
-<code>featureType</code> attribute, is read as a <a href="CFFeatureCollection.html">CFFeatureCollection</a> in the
-<code>collection</code> field of the returned <a href="CFDataset.html">CFDataset</a>. All data variables in such a
-resource belong to the collection, so no <a href="CFVariable.html">CFVariable</a> instances are created.
-If the collection cannot be built from the resource, a warning is given and
-the resource is read as generic netCDF data.</p>
+<code>featureType</code> attribute, is read as one or more <a href="CFFeatureCollection.html">CFFeatureCollection</a>
+instances in the <code>collection</code> field of the returned <a href="CFDataset.html">CFDataset</a>. All data
+variables in such a resource belong to a collection, so no <a href="CFVariable.html">CFVariable</a>
+instances are created. If no collection can be built from the resource, a
+warning is given and the resource is read as generic netCDF data.</p>
+<p>A resource may hold several collections, all of the same feature type (CF
+9.1). Collections are identified by the dimensions that link their
+variables: the dimensions of a variable, and the dimensions related by the
+count or index variable of a ragged array. Each set of linked dimensions
+with its variables is a collection. Variables without dimensions are part
+of the collections whose variables refer to them in their <code>coordinates</code>
+attribute. When a resource has more than one set of linked dimensions, sets
+that do not form a collection are ignored with a warning, as are sets that
+form a single feature (a collection without an instance dimension) but
+have no variables without dimensions: such a feature has no instance
+variables to identify it.</p>
     </div>
 
     <div class="section level2">

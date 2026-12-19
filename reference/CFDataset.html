@@ -92,8 +92,10 @@ CORDEX climate projection data.</p></dd>
 
 
     <dt><code>collection</code></dt>
-<dd><p>The <a href="CFFeatureCollection.html">CFFeatureCollection</a> of a netCDF resource that uses
-a discrete sampling geometry, <code>NULL</code> otherwise.</p></dd>
+<dd><p>A named list with the <a href="CFFeatureCollection.html">CFFeatureCollection</a> instances
+of a netCDF resource that uses a discrete sampling geometry, <code>NULL</code>
+otherwise. Most resources have a single collection; the list is named
+after the collections.</p></dd>
 
 
 </dl><p></p></div>
@@ -148,7 +150,7 @@ resource conforms to.</p></dd>
 <li><p><a href="#method-CFDataset-delete_attribute"><code>CFDataset$delete_attribute()</code></a></p></li>
 <li><p><a href="#method-CFDataset-add_variable"><code>CFDataset$add_variable()</code></a></p></li>
 <li><p><a href="#method-CFDataset-save"><code>CFDataset$save()</code></a></p></li>
-<li><p><a href="#method-CFDataset-geozarr"><code>CFDataset$geozarr()</code></a></p></li>
+<li><p><a href="#method-CFDataset-zarr"><code>CFDataset$zarr()</code></a></p></li>
 <li><p><a href="#method-CFDataset-clone"><code>CFDataset$clone()</code></a></p></li>
 </ul></div><p></p><hr><a id="method-CFDataset-initialize"></a><div class="section">
 <h3 id="cfdataset-new-"><code>CFDataset$new()</code><a class="anchor" aria-label="anchor" href="#cfdataset-new-"></a></h3>
@@ -509,18 +511,26 @@ data type, i.e. 16-bits per value.</p></dd>
 
 </div>
 
-<p></p><hr><a id="method-CFDataset-geozarr"></a><div class="section">
-<h3 id="cfdataset-geozarr-"><code>CFDataset$geozarr()</code><a class="anchor" aria-label="anchor" href="#cfdataset-geozarr-"></a></h3>
-<p>Save the data set to a Zarr store with GeoZarr conventions,
-including its subordinate objects such as attributes, data variables,
-axes, CRS, etc. Every principal <code>CFVariable</code> will become a
+<p></p><hr><a id="method-CFDataset-zarr"></a><div class="section">
+<h3 id="cfdataset-zarr-"><code>CFDataset$zarr()</code><a class="anchor" aria-label="anchor" href="#cfdataset-zarr-"></a></h3>
+<p>Save the data set to a Zarr store.</p>
+<p>Regular data sets with gridded data will be encoded with GeoZarr
+conventions, including its subordinate objects such as attributes, data
+variables, axes, CRS, etc. Every principal <code>CFVariable</code> will become a
 <code>geozarr_array</code> and every <code>CFGroup</code> a <code>zarr_group</code>. Ancillary data
 variables will typically become a <code>zarr_array</code>, i.e. an array not
 having GeoZarr convention attributes. Axes with regular coordinate
 values will be stored in the attributes, saving space and reducing the
-number of such ancillary arrays.</p><div class="section">
+number of such ancillary arrays.</p>
+<p>Data sets having discrete sampling geometries will be encoded as a
+table, using the <code>table</code> convention of package <code>zarr.conventions</code>.
+The global attributes of the data set are set on the anchor group and
+each collection is written as a table in a group below it, named after
+the collection. A table has a row for every observation and a column
+for every variable of the collection, with the attributes of the
+variables. See <code>CFFeatureCollection$write_zarr()</code> for details.</p><div class="section">
 <h4 id="usage-15">Usage<a class="anchor" aria-label="anchor" href="#usage-15"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFDataset</span><span class="op">$</span><span class="fu">geozarr</span><span class="op">(</span></span>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFDataset</span><span class="op">$</span><span class="fu">zarr</span><span class="op">(</span></span>
 <span>  <span class="va">zarr</span>,</span>
 <span>  anchor_group <span class="op">=</span> <span class="st">"/"</span>,</span>
 <span>  external <span class="op">=</span> <span class="st">"coordinates"</span>,</span>
@@ -549,16 +559,16 @@ anchor group for this data set, in which case argument <code>zarr</code> must be
 will be ignored.</p></dd>
 
       <dt><code>external, geolocation</code></dt>
-<dd><p>Optional. A character string that gives the
-group in the Zarr store, relative to the <code>anchor_group</code>, where to store
-external coordinate arrays and geolocation arrays, respectively. These
-objects are typically shared between multiple Zarr arrays. The default
-value for the arguments is <code>"coordinates"</code> and <code>"geolocation</code>,
-repectively, i.e. groups located under the <code>anchor_group</code>. Starting the
-path on these arguments with <code>".."</code> allows one to locate these shared
-resources outside of the data set hierarchy indicated by the
-<code>anchor_group</code> argument. Any locations that do not exist will be
-created in the Zarr store.</p></dd>
+<dd><p>Optional. For gridded data only. A character
+string that gives the group in the Zarr store, relative to the
+<code>anchor_group</code>, where to store external coordinate arrays and
+geolocation arrays, respectively. These objects are typically shared
+between multiple Zarr arrays. The default value for the arguments is
+<code>"coordinates"</code> and <code>"geolocation</code>, repectively, i.e. groups located
+under the <code>anchor_group</code>. Starting the path on these arguments with
+<code>".."</code> allows one to locate these shared resources outside of the data
+set hierarchy indicated by the <code>anchor_group</code> argument. Any locations
+that do not exist will be created in the Zarr store.</p></dd>
 
 
 </dl><p></p></div>
@@ -587,6 +597,9 @@ stored externally to the array, but also for geolocation arrays,
 ancillary variables, external variables, etc. The <code>external</code> and
 <code>geolocation</code> arguments to this method can be used to specify where the
 different objects will be located in the Zarr store.</p>
+<p>An error is thrown when the package that is required for writing the
+data set, <code>geozarr</code> for gridded data or <code>zarr.conventions</code> for
+discrete sampling geometries, is not installed.</p>
 </div><p></p><div class="section">
 <h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
 <p>The <code>zarr</code> object to which the data set was written.</p>

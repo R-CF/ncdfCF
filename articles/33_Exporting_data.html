@@ -206,7 +206,7 @@ conventions, although in a different encoding. This package allows you
 to save an entire <code>CFDataset</code> or a single
 <code>CFVariable</code> to a Zarr store.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">geozarr</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">zarr</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">z</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Zarr</span> <span style="color: #00BBBB;">────────────────────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Memory store</span> - version 3 ────────────────────────────────────────────────────</span></span>
@@ -321,8 +321,11 @@ denote valid data are handled separately - see next section. The
 currently has no mechanism to establish the linkages between objects,
 but the CF attributes establishing these linkages are copied over.</li>
 </ul>
-<p>Discrete sampling geometries are currently not supported in
-<code>geozarr</code>.</p>
+<p>Discrete sampling geometries are not exported with GeoZarr
+conventions. Instead, <code>CFDataset$zarr()</code> writes them as a
+single table, using the <code>table</code> convention of the
+<code>zarr.conventions</code> package. See the article on discrete
+sampling geometries.</p>
 </div>
 <div class="section level3">
 <h3 id="handling-missing-data">Handling missing data<a class="anchor" aria-label="anchor" href="#handling-missing-data"></a>

@@ -150,7 +150,7 @@ different encoding. This package allows you to save an entire
 
 ``` r
 
-z <- ds$geozarr()
+z <- ds$zarr()
 z
 #> ── Zarr ────────────────────────────────────────────────────────────────────────
 #> ── Memory store - version 3 ────────────────────────────────────────────────────
@@ -269,7 +269,10 @@ successfully to `geozarr`, with some caveats.
   currently has no mechanism to establish the linkages between objects,
   but the CF attributes establishing these linkages are copied over.
 
-Discrete sampling geometries are currently not supported in `geozarr`.
+Discrete sampling geometries are not exported with GeoZarr conventions.
+Instead, `CFDataset$zarr()` writes them as a single table, using the
+`table` convention of the `zarr.conventions` package. See the article on
+discrete sampling geometries.
 
 ### Handling missing data
 

@@ -38,10 +38,11 @@ netCDF resource, organized in groups.
 
 - `collection`:
 
-  The
+  A named list with the
   [CFFeatureCollection](https://r-cf.github.io/ncdfCF/reference/CFFeatureCollection.md)
-  of a netCDF resource that uses a discrete sampling geometry, `NULL`
-  otherwise.
+  instances of a netCDF resource that uses a discrete sampling geometry,
+  `NULL` otherwise. Most resources have a single collection; the list is
+  named after the collections.
 
 ## Active bindings
 
@@ -105,7 +106,7 @@ netCDF resource, organized in groups.
 
 - [`CFDataset$save()`](#method-CFDataset-save)
 
-- [`CFDataset$geozarr()`](#method-CFDataset-geozarr)
+- [`CFDataset$zarr()`](#method-CFDataset-zarr)
 
 - [`CFDataset$clone()`](#method-CFDataset-clone)
 
@@ -501,20 +502,30 @@ Self, invisibly.
 
 ------------------------------------------------------------------------
 
-### `CFDataset$geozarr()`
+### `CFDataset$zarr()`
 
-Save the data set to a Zarr store with GeoZarr conventions, including
-its subordinate objects such as attributes, data variables, axes, CRS,
-etc. Every principal `CFVariable` will become a `geozarr_array` and
-every `CFGroup` a `zarr_group`. Ancillary data variables will typically
-become a `zarr_array`, i.e. an array not having GeoZarr convention
-attributes. Axes with regular coordinate values will be stored in the
-attributes, saving space and reducing the number of such ancillary
-arrays.
+Save the data set to a Zarr store.
+
+Regular data sets with gridded data will be encoded with GeoZarr
+conventions, including its subordinate objects such as attributes, data
+variables, axes, CRS, etc. Every principal `CFVariable` will become a
+`geozarr_array` and every `CFGroup` a `zarr_group`. Ancillary data
+variables will typically become a `zarr_array`, i.e. an array not having
+GeoZarr convention attributes. Axes with regular coordinate values will
+be stored in the attributes, saving space and reducing the number of
+such ancillary arrays.
+
+Data sets having discrete sampling geometries will be encoded as a
+table, using the `table` convention of package `zarr.conventions`. The
+global attributes of the data set are set on the anchor group and each
+collection is written as a table in a group below it, named after the
+collection. A table has a row for every observation and a column for
+every variable of the collection, with the attributes of the variables.
+See `CFFeatureCollection$write_zarr()` for details.
 
 #### Usage
 
-    CFDataset$geozarr(
+    CFDataset$zarr(
       zarr,
       anchor_group = "/",
       external = "coordinates",
@@ -547,16 +558,16 @@ arrays.
 
 - `external, geolocation`:
 
-  Optional. A character string that gives the group in the Zarr store,
-  relative to the `anchor_group`, where to store external coordinate
-  arrays and geolocation arrays, respectively. These objects are
-  typically shared between multiple Zarr arrays. The default value for
-  the arguments is `"coordinates"` and `"geolocation`, repectively, i.e.
-  groups located under the `anchor_group`. Starting the path on these
-  arguments with `".."` allows one to locate these shared resources
-  outside of the data set hierarchy indicated by the `anchor_group`
-  argument. Any locations that do not exist will be created in the Zarr
-  store.
+  Optional. For gridded data only. A character string that gives the
+  group in the Zarr store, relative to the `anchor_group`, where to
+  store external coordinate arrays and geolocation arrays, respectively.
+  These objects are typically shared between multiple Zarr arrays. The
+  default value for the arguments is `"coordinates"` and `"geolocation`,
+  repectively, i.e. groups located under the `anchor_group`. Starting
+  the path on these arguments with `".."` allows one to locate these
+  shared resources outside of the data set hierarchy indicated by the
+  `anchor_group` argument. Any locations that do not exist will be
+  created in the Zarr store.
 
 #### Details
 
@@ -585,6 +596,10 @@ externally to the array, but also for geolocation arrays, ancillary
 variables, external variables, etc. The `external` and `geolocation`
 arguments to this method can be used to specify where the different
 objects will be located in the Zarr store.
+
+An error is thrown when the package that is required for writing the
+data set, `geozarr` for gridded data or `zarr.conventions` for discrete
+sampling geometries, is not installed.
 
 #### Returns
 

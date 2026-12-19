@@ -26,7 +26,15 @@ An instance of this class is created by
 [`open_ncdf()`](https://r-cf.github.io/ncdfCF/reference/open_ncdf.md)
 when the netCDF resource has a valid `featureType` attribute. It is
 available from the `collection` field of the
-[CFDataset](https://r-cf.github.io/ncdfCF/reference/CFDataset.md).
+[CFDataset](https://r-cf.github.io/ncdfCF/reference/CFDataset.md). A
+netCDF resource may hold several collections, all of the same feature
+type, see
+[`open_ncdf()`](https://r-cf.github.io/ncdfCF/reference/open_ncdf.md).
+The name of a collection is the name of its instance dimension, e.g.
+"station", or the name of its observation dimension for a `point`
+collection. A collection of a single feature has no instance dimension
+and is named after the dimension of its elements, e.g. "time" for a
+single time series.
 
 ## Details
 
@@ -126,6 +134,8 @@ when `vars` names a variable that is not in the table, or when
 
 - [`CFFeatureCollection$find_by_name()`](#method-CFFeatureCollection-find_by_name)
 
+- [`CFFeatureCollection$write_zarr()`](#method-CFFeatureCollection-write_zarr)
+
 - [`CFFeatureCollection$clone()`](#method-CFFeatureCollection-clone)
 
 Inherited methods
@@ -145,14 +155,14 @@ Inherited methods
 
 ### `CFFeatureCollection$new()`
 
-Create a new feature collection from the variables in the root group of
-a netCDF resource. This method is called by
+Create a new feature collection from variables in the root group of a
+netCDF resource. This method is called by
 [`open_ncdf()`](https://r-cf.github.io/ncdfCF/reference/open_ncdf.md);
 it is not useful to call it directly.
 
 #### Usage
 
-    CFFeatureCollection$new(grp, featureType)
+    CFFeatureCollection$new(grp, featureType, vars)
 
 #### Arguments
 
@@ -164,6 +174,12 @@ it is not useful to call it directly.
 - `featureType`:
 
   The value of the `featureType` attribute.
+
+- `vars`:
+
+  A list with the
+  [NCVariable](https://r-cf.github.io/ncdfCF/reference/NCVariable.md)
+  instances of the collection.
 
 #### Returns
 
@@ -391,6 +407,68 @@ A
 [CFFeatureVariable](https://r-cf.github.io/ncdfCF/reference/CFFeatureVariable.md)
 or [CFFeature](https://r-cf.github.io/ncdfCF/reference/CFFeature.md)
 instance, or `NULL` when there is no variable or feature with the name.
+
+------------------------------------------------------------------------
+
+### `CFFeatureCollection$write_zarr()`
+
+Write the collection to a Zarr store as a table, using the `table`
+convention of package `zarr.conventions`. The table is created in a new
+group below `grp`. This method is called by `CFDataset$zarr()` for the
+entire collection, which also sets the global attributes of the netCDF
+resource on `grp`, but it may also be called on a subset of the
+collection.
+
+The table is the observation table of the collection: one row per
+observation, with a column for every variable of the collection, as in
+method `observations()` with all variables. The values of the variables
+of the features (and profiles) are repeated for each of their
+observations. Features without observations are therefore not written.
+
+The `featureType` of the collection is set on the group of the table,
+the attributes of the netCDF variables on the nodes of their columns,
+except the attributes that describe how the data is stored in netCDF:
+the ragged array attributes `sample_dimension` and `instance_dimension`,
+`coordinates`, `_ChunkSizes`, and the packing and missing value
+attributes `scale_factor`, `add_offset`, `_FillValue`, `missing_value`
+and `_Unsigned`. Columns have the data type of their netCDF variable,
+except that packed data is unpacked to the data type of its packing
+attributes, and integer data that does not fit the R integer type
+(unsigned 32-bit and 64-bit integers) is written as double precision
+floating point values. Missing values are encoded by the `table`
+convention. The `valid_min`, `valid_max` and `valid_range` attributes
+are recorded as a single `valid_range` attribute, in unpacked units;
+data outside of the valid range is missing in the table. A `description`
+attribute becomes the description of the column.
+
+The `cf_role` attributes are retained: they identify the columns that
+identify the features. Variables with CF time units are written as their
+numeric offsets, with their `units` and `calendar` attributes.
+
+#### Usage
+
+    CFFeatureCollection$write_zarr(grp, name = self$name)
+
+#### Arguments
+
+- `grp`:
+
+  The `zarr_group` below which to create the group of the table.
+
+- `name`:
+
+  Optional. The name of the group of the table. The default is the name
+  of the collection.
+
+#### Details
+
+An error is thrown when package `zarr.conventions` is not installed,
+when the collection has no observations, or when `grp` already has a
+node with the name of the table.
+
+#### Returns
+
+The `zarr_convention_table` instance of the table, invisibly.
 
 ------------------------------------------------------------------------
 

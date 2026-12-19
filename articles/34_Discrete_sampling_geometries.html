@@ -352,15 +352,17 @@ observations to their profile with a count variable.</p>
 <code>featureType</code> global attribute, it reads the resource as a
 feature collection. All data variables in such a resource belong to the
 collection (CF requires it), so no <code>CFVariable</code> instances are
-created. The collection is available from the <code>collection</code>
-field of the <code>CFDataset</code>:</p>
+created. The <code>collection</code> field of the <code>CFDataset</code>
+is a list of the collections in the resource, named after their instance
+dimension. Most resources hold a single collection:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/open_ncdf.html">open_ncdf</a></span><span class="op">(</span><span class="va">stations</span><span class="op">)</span></span>
 <span><span class="va">ds</span></span>
-<span><span class="co">#&gt; &lt;Dataset&gt; file2bea2f6a5e6b </span></span>
-<span><span class="co">#&gt; Resource   : /tmp/Rtmpe5L45J/file2bea2f6a5e6b.nc </span></span>
+<span><span class="co">#&gt; &lt;Dataset&gt; file22d77f644934 </span></span>
+<span><span class="co">#&gt; Resource   : /tmp/RtmpFI6L1U/file22d77f644934.nc </span></span>
 <span><span class="co">#&gt; Format     : netcdf4 </span></span>
 <span><span class="co">#&gt; Collection : discrete sampling geometry </span></span>
+<span><span class="co">#&gt; Collections: station </span></span>
 <span><span class="co">#&gt; Conventions: CF-1.13 </span></span>
 <span><span class="co">#&gt; Has groups : FALSE </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -368,8 +370,11 @@ field of the <code>CFDataset</code>:</p>
 <span><span class="co">#&gt;  name        type    length value     </span></span>
 <span><span class="co">#&gt;  Conventions NC_CHAR  7     CF-1.13   </span></span>
 <span><span class="co">#&gt;  featureType NC_CHAR 10     timeSeries</span></span>
-<span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span></span>
-<span><span class="co">#&gt; &lt;Feature collection&gt; timeSeries </span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "station"</span></span>
+<span><span class="va">fc</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="va">station</span></span>
+<span><span class="va">fc</span></span>
+<span><span class="co">#&gt; &lt;Feature collection&gt; station (timeSeries)</span></span>
 <span><span class="co">#&gt; Features     : 3   identifier: station_id </span></span>
 <span><span class="co">#&gt; Observations : 9 </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -453,11 +458,32 @@ Numeric identifiers are matched on their character representation.</p>
 method, and lists all of its variables and its features with
 <code>variables()</code> and <code>features()</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">variables</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fc</span><span class="op">$</span><span class="fu">variables</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "station_id" "lon"        "lat"        "alt"        "time"      </span></span>
 <span><span class="co">#&gt; [6] "tas"</span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">features</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fc</span><span class="op">$</span><span class="fu">features</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "CAT01" "CAT02" "CAT03"</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="several-collections-in-one-resource">Several collections in one resource<a class="anchor" aria-label="anchor" href="#several-collections-in-one-resource"></a>
+</h3>
+<p>A netCDF resource may hold more than one collection, as long as all
+collections are of the feature type of the resource. A file may, for
+instance, hold a network of weather stations and a set of buoys, each
+with its own instance dimension, identifiers and observations.
+<code><a href="../reference/open_ncdf.html">open_ncdf()</a></code> finds the collections from the dimensions that
+link the variables: the dimensions of a variable, and the dimensions
+linked by the count or index variable of a ragged array. Each set of
+linked dimensions is a collection, with its own tables and storage
+representation. A collection of a single feature has no instance
+dimension; it is named after the dimension of its observations and takes
+the scalar variables that its data variables refer to in their
+<code>coordinates</code> attribute.</p>
+<p>The <code>[[</code> operator searches the collections in turn, so
+variables and features are found by name without having to know their
+collection. Names of variables are unique in a netCDF resource, but the
+identifiers of features in different collections need not be: the first
+match is returned.</p>
 <p>A name that is neither a variable nor a feature falls through to the
 netCDF objects, as with any other data set. This gives access to the
 count and index variables, for instance:</p>
@@ -488,7 +514,7 @@ observation, and the identifiers, coordinates and other variables of the
 station are repeated on each of its rows, so that the table is ready for
 analysis:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    station_id   lon   lat   alt       time   tas</span></span>
 <span><span class="co">#&gt;        &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;     &lt;char&gt; &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:      CAT01  0.62 41.62   155 2024-07-01  27.1</span></span>
@@ -507,13 +533,13 @@ is a synonym for <code>observations()</code>, as with other
 <code>ncdfCF</code> objects, and the <code>size</code> field gives the
 number of rows in each table:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">instances</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="fu">instances</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    station_id   lon   lat   alt</span></span>
 <span><span class="co">#&gt;        &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:      CAT01  0.62 41.62   155</span></span>
 <span><span class="co">#&gt; 2:      CAT02  2.82 41.98    76</span></span>
 <span><span class="co">#&gt; 3:      CAT03  1.25 41.12    68</span></span>
-<span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span>instances <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CAT01"</span>, <span class="st">"CAT03"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fc</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span>instances <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CAT01"</span>, <span class="st">"CAT03"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    station_id   lon   lat   alt       time   tas</span></span>
 <span><span class="co">#&gt;        &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;     &lt;char&gt; &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:      CAT01  0.62 41.62   155 2024-07-01  27.1</span></span>
@@ -521,7 +547,7 @@ number of rows in each table:</p>
 <span><span class="co">#&gt; 3:      CAT01  0.62 41.62   155 2024-07-03  29.0</span></span>
 <span><span class="co">#&gt; 4:      CAT03  1.25 41.12    68 2024-07-03  26.1</span></span>
 <span><span class="co">#&gt; 5:      CAT03  1.25 41.12    68 2024-07-04  26.9</span></span>
-<span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="va">size</span></span>
+<span><span class="va">fc</span><span class="op">$</span><span class="va">size</span></span>
 <span><span class="co">#&gt;     features observations </span></span>
 <span><span class="co">#&gt;            3            9</span></span></code></pre></div>
 <p>Time is given as timestamps in the calendar of the time coordinate;
@@ -534,7 +560,7 @@ see the section on time below.</p>
 with their axis, table, range and units. Minimum and maximum are
 character strings, and timestamps for time coordinates.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="va">extent</span></span>
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="va">extent</span></span>
 <span><span class="co">#&gt;   name axis       table        min        max                 units</span></span>
 <span><span class="co">#&gt; 1  lon    X     feature       0.62       2.82          degrees_east</span></span>
 <span><span class="co">#&gt; 2  lat    Y     feature      41.12      41.98         degrees_north</span></span>
@@ -556,9 +582,9 @@ one coordinate, named by the axis (<code>X</code>, <code>Y</code>,
 range of a time coordinate may be given as timestamps. The result is a
 new collection; the original is not changed and no data is read.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="va">fc</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">w</span></span>
-<span><span class="co">#&gt; &lt;Feature collection&gt; timeSeries </span></span>
+<span><span class="co">#&gt; &lt;Feature collection&gt; station (timeSeries)</span></span>
 <span><span class="co">#&gt; Features     : 2   identifier: station_id </span></span>
 <span><span class="co">#&gt; Observations : 5 </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -579,7 +605,7 @@ spatial range selects stations, as above. Time is a coordinate of the
 observations, so a time range selects observations, and stations without
 observations in the range drop out of the result:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>T <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2024-07-03"</span>, <span class="st">"2024-07-04"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>T <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2024-07-03"</span>, <span class="st">"2024-07-04"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    station_id   lon   lat   alt       time   tas</span></span>
 <span><span class="co">#&gt;        &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;     &lt;char&gt; &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:      CAT01  0.62 41.62   155 2024-07-03  29.0</span></span>
@@ -589,7 +615,7 @@ observations in the range drop out of the result:</p>
 <span><span class="co">#&gt; 5:      CAT03  1.25 41.12    68 2024-07-04  26.9</span></span></code></pre></div>
 <p>A coordinate without axis is selected by its name:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ds</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>alt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">instances</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>alt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">instances</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    station_id   lon   lat   alt</span></span>
 <span><span class="co">#&gt;        &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:      CAT02  2.82 41.98    76</span></span>
@@ -599,7 +625,7 @@ observations, so the same spatial range selects observations along the
 track:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/open_ncdf.html">open_ncdf</a></span><span class="op">(</span><span class="va">glider</span><span class="op">)</span></span>
-<span><span class="va">gl</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.11</span>, <span class="fl">2.2</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">gl</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="va">obs</span><span class="op">$</span><span class="fu">subset</span><span class="op">(</span>X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.11</span>, <span class="fl">2.2</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">observations</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    trajectory_id                time   lon   lat  psal</span></span>
 <span><span class="co">#&gt;           &lt;char&gt;              &lt;char&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:     glider_01 2024-07-01T01:00:00  2.12 41.31  38.0</span></span>
@@ -656,8 +682,8 @@ own, available as objects with <code>features()</code> and as a table
 with <code>profiles()</code>, and each profile knows its station:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/open_ncdf.html">open_ncdf</a></span><span class="op">(</span><span class="va">moorings</span><span class="op">)</span></span>
-<span><span class="va">mo</span><span class="op">$</span><span class="va">collection</span></span>
-<span><span class="co">#&gt; &lt;Feature collection&gt; timeSeriesProfile </span></span>
+<span><span class="va">mo</span><span class="op">$</span><span class="va">collection</span><span class="op">$</span><span class="va">station</span></span>
+<span><span class="co">#&gt; &lt;Feature collection&gt; station (timeSeriesProfile)</span></span>
 <span><span class="co">#&gt; Features     : 2   identifier: station_id </span></span>
 <span><span class="co">#&gt; Profiles     : 3   identifier: profile_id </span></span>
 <span><span class="co">#&gt; Observations : 8 </span></span>
@@ -786,9 +812,10 @@ without CF time units.</p>
 <strong><code>CFDataset</code></strong>: <code><a href="../reference/open_ncdf.html">open_ncdf()</a></code>
 returns a <code>CFDataset</code> as for any other netCDF resource. Its
 <code>file_type</code> is “discrete sampling geometry”, its
-<code>collection</code> field holds the <code>CFFeatureCollection</code>
-and the <code>[[</code> operator finds variables and features of the
-collection. Global attributes remain available from the data set.</li>
+<code>collection</code> field holds a named list of
+<code>CFFeatureCollection</code> instances and the <code>[[</code>
+operator finds variables and features of the collections. Global
+attributes remain available from the data set.</li>
 <li>
 <strong><code>CFObject</code></strong>: all three DSG classes
 inherit the name and attribute handling of <code>CFObject</code>.</li>
@@ -802,6 +829,18 @@ calendars of the CF Metadata Conventions are supported.</li>
 data. Package <code>data.table</code> provides efficient grouping,
 joining and aggregation, for instance to compute daily means per station
 with <code>by = station_id</code>.</li>
+<li>
+<strong>Zarr</strong>: <code>CFDataset$zarr()</code> writes each
+collection to a Zarr store as a table with the <code>table</code>
+convention of package <code>zarr.conventions</code>, in a group named
+after the collection (e.g. “station”) below the anchor group that holds
+the global attributes: one row per observation, one column per variable,
+with the values of the features and profiles repeated for their
+observations. The attributes of the data set and its variables are
+copied, except those that only describe the netCDF storage, such as
+<code>sample_dimension</code> or <code>_FillValue</code>.
+<code>CFFeatureCollection$write_zarr()</code> does the same for a subset
+of the collection.</li>
 <li>
 <strong>NC objects</strong>: the netCDF variables underneath the
 collection, including the count and index variables, are available

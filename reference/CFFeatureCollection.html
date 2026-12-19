@@ -19,7 +19,13 @@ resource is opened. Data variables are read only when requested, and then
 only the part of the data that covers the requested features.
 An instance of this class is created by open_ncdf() when the netCDF
 resource has a valid featureType attribute. It is available from the
-collection field of the CFDataset."><meta property="og:description" content="This class represents the features in a netCDF resource that
+collection field of the CFDataset. A netCDF resource may hold several
+collections, all of the same feature type, see open_ncdf(). The name of
+a collection is the name of its instance dimension, e.g. &quot;station&quot;, or
+the name of its observation dimension for a point collection. A
+collection of a single feature has no instance dimension and is named
+after the dimension of its elements, e.g. &quot;time&quot; for a single time
+series."><meta property="og:description" content="This class represents the features in a netCDF resource that
 uses a discrete sampling geometry (DSG), as defined in chapter 9 of the CF
 Metadata Conventions. A single class covers all feature types (point,
 timeSeries, trajectory, profile, timeSeriesProfile,
@@ -39,7 +45,13 @@ resource is opened. Data variables are read only when requested, and then
 only the part of the data that covers the requested features.
 An instance of this class is created by open_ncdf() when the netCDF
 resource has a valid featureType attribute. It is available from the
-collection field of the CFDataset."></head><body>
+collection field of the CFDataset. A netCDF resource may hold several
+collections, all of the same feature type, see open_ncdf(). The name of
+a collection is the name of its instance dimension, e.g. &quot;station&quot;, or
+the name of its observation dimension for a point collection. A
+collection of a single feature has no instance dimension and is named
+after the dimension of its elements, e.g. &quot;time&quot; for a single time
+series."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -103,7 +115,13 @@ resource is opened. Data variables are read only when requested, and then
 only the part of the data that covers the requested features.</p>
 <p>An instance of this class is created by <code><a href="open_ncdf.html">open_ncdf()</a></code> when the netCDF
 resource has a valid <code>featureType</code> attribute. It is available from the
-<code>collection</code> field of the <a href="CFDataset.html">CFDataset</a>.</p>
+<code>collection</code> field of the <a href="CFDataset.html">CFDataset</a>. A netCDF resource may hold several
+collections, all of the same feature type, see <code><a href="open_ncdf.html">open_ncdf()</a></code>. The name of
+a collection is the name of its instance dimension, e.g. "station", or
+the name of its observation dimension for a <code>point</code> collection. A
+collection of a single feature has no instance dimension and is named
+after the dimension of its elements, e.g. "time" for a single time
+series.</p>
     </div>
 
 
@@ -187,6 +205,7 @@ collection: a named integer vector with elements <code>features</code>, <code>pr
 <li><p><a href="#method-CFFeatureCollection-features"><code>CFFeatureCollection$features()</code></a></p></li>
 <li><p><a href="#method-CFFeatureCollection-subset"><code>CFFeatureCollection$subset()</code></a></p></li>
 <li><p><a href="#method-CFFeatureCollection-find_by_name"><code>CFFeatureCollection$find_by_name()</code></a></p></li>
+<li><p><a href="#method-CFFeatureCollection-write_zarr"><code>CFFeatureCollection$write_zarr()</code></a></p></li>
 <li><p><a href="#method-CFFeatureCollection-clone"><code>CFFeatureCollection$clone()</code></a></p></li>
 </ul></div><p><details><summary>Inherited methods</summary><ul><li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFObject" data-id="append_attribute"><a href="CFObject.html#method-append_attribute"><code>CFObject$append_attribute()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFObject" data-id="attach_to_group"><a href="CFObject.html#method-attach_to_group"><code>CFObject$attach_to_group()</code></a></span></li>
@@ -200,11 +219,11 @@ collection: a named integer vector with elements <code>features</code>, <code>pr
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFObject" data-id="write_attributes"><a href="CFObject.html#method-write_attributes"><code>CFObject$write_attributes()</code></a></span></li>
 </ul></details></p><hr><a id="method-CFFeatureCollection-initialize"></a><div class="section">
 <h3 id="cffeaturecollection-new-"><code>CFFeatureCollection$new()</code><a class="anchor" aria-label="anchor" href="#cffeaturecollection-new-"></a></h3>
-<p>Create a new feature collection from the variables in the
+<p>Create a new feature collection from variables in the
 root group of a netCDF resource. This method is called by
 <code><a href="open_ncdf.html">open_ncdf()</a></code>; it is not useful to call it directly.</p><div class="section">
 <h4 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va"><a href="../reference/CFFeatureCollection.html">CFFeatureCollection</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">grp</span>, <span class="va">featureType</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va"><a href="../reference/CFFeatureCollection.html">CFFeatureCollection</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">grp</span>, <span class="va">featureType</span>, <span class="va">vars</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>grp</code></dt>
@@ -212,6 +231,9 @@ root group of a netCDF resource. This method is called by
 
       <dt><code>featureType</code></dt>
 <dd><p>The value of the <code>featureType</code> attribute.</p></dd>
+
+      <dt><code>vars</code></dt>
+<dd><p>A list with the <a href="NCVariable.html">NCVariable</a> instances of the collection.</p></dd>
 
 
 </dl><p></p></div>
@@ -427,13 +449,71 @@ there is no variable or feature with the name.</p>
 
 </div>
 
+<p></p><hr><a id="method-CFFeatureCollection-write_zarr"></a><div class="section">
+<h3 id="cffeaturecollection-write-zarr-"><code>CFFeatureCollection$write_zarr()</code><a class="anchor" aria-label="anchor" href="#cffeaturecollection-write-zarr-"></a></h3>
+<p>Write the collection to a Zarr store as a table, using
+the <code>table</code> convention of package <code>zarr.conventions</code>. The table is
+created in a new group below <code>grp</code>. This method is called by
+<code>CFDataset$zarr()</code> for the entire collection, which also sets the
+global attributes of the netCDF resource on <code>grp</code>, but it may also be
+called on a subset of the collection.</p>
+<p>The table is the observation table of the collection: one row per
+observation, with a column for every variable of the collection, as
+in method <code>observations()</code> with all variables. The values of the
+variables of the features (and profiles) are repeated for each of
+their observations. Features without observations are therefore not
+written.</p>
+<p>The <code>featureType</code> of the collection is set on the group of the table,
+the attributes of the netCDF variables on the nodes of their columns,
+except the attributes that describe how the data is stored in netCDF:
+the ragged array attributes <code>sample_dimension</code> and
+<code>instance_dimension</code>, <code>coordinates</code>, <code>_ChunkSizes</code>, and the packing and
+missing value attributes <code>scale_factor</code>, <code>add_offset</code>, <code>_FillValue</code>,
+<code>missing_value</code> and <code>_Unsigned</code>. Columns have the data type of their
+netCDF variable, except that packed data is unpacked to the data type
+of its packing attributes, and integer data that does not fit the R
+integer type (unsigned 32-bit and 64-bit integers) is written as
+double precision floating point values. Missing values are encoded by
+the <code>table</code> convention. The <code>valid_min</code>, <code>valid_max</code> and <code>valid_range</code>
+attributes are recorded as a single <code>valid_range</code> attribute, in
+unpacked units; data outside of the valid range is missing in the
+table. A <code>description</code> attribute becomes the description of the
+column.</p>
+<p>The <code>cf_role</code> attributes are retained: they identify the columns that
+identify the features. Variables with CF time units are written as
+their numeric offsets, with their <code>units</code> and <code>calendar</code> attributes.</p><div class="section">
+<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFFeatureCollection</span><span class="op">$</span><span class="fu">write_zarr</span><span class="op">(</span><span class="va">grp</span>, name <span class="op">=</span> <span class="va">self</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>grp</code></dt>
+<dd><p>The <code>zarr_group</code> below which to create the group of the table.</p></dd>
+
+      <dt><code>name</code></dt>
+<dd><p>Optional. The name of the group of the table. The default
+is the name of the collection.</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="details-1">Details<a class="anchor" aria-label="anchor" href="#details-1"></a></h4>
+<p>An error is thrown when package <code>zarr.conventions</code> is not
+installed, when the collection has no observations, or when <code>grp</code>
+already has a node with the name of the table.</p>
+</div><p></p><div class="section">
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<p>The <code>zarr_convention_table</code> instance of the table, invisibly.</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-CFFeatureCollection-clone"></a><div class="section">
 <h3 id="cffeaturecollection-clone-"><code>CFFeatureCollection$clone()</code><a class="anchor" aria-label="anchor" href="#cffeaturecollection-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFFeatureCollection</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
+<h4 id="arguments-9">Arguments<a class="anchor" aria-label="anchor" href="#arguments-9"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 
