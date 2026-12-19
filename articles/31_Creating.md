@@ -21,7 +21,7 @@ library(ncdfCF)
 #> Attributes:
 #>  name        type    length value                         
 #>  Conventions NC_CHAR  7     CF-1.13                       
-#>  history     NC_CHAR 54     2026-12-19T09:53:10Z ncdfCF...
+#>  history     NC_CHAR 54     2026-12-19T10:06:30Z ncdfCF...
 ```
 
 The data set is created in memory (`Resource : (virtual)`) and you can
