@@ -791,7 +791,7 @@ CFFeatureCollection <- R6::R6Class("CFFeatureCollection",
     #' @param grp The `zarr_group` below which to create the group of the table.
     #' @param name Optional. The name of the group of the table. The default
     #'   is the name of the collection.
-    #' @return The `zarr_convention_table` instance of the table, invisibly.
+    #' @return The `zarr_table` instance of the table, invisibly.
     write_zarr = function(grp, name = self$name) {
       .check_package("zarr.conventions")
       R <- private$.rows[[length(private$.rows)]]

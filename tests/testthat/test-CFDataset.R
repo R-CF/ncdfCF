@@ -165,7 +165,7 @@ test_that("A discrete sampling geometry is written to a Zarr store as a table", 
   ds <- open_ncdf(.dsg_ts_encoded())
   store <- tempfile(fileext = ".zarr")
   z <- ds$zarr(store, anchor_group = "/dsg")
-  tbl <- zarr.conventions::zarr_convention_table$new(z$get_node("/dsg/station"))
+  tbl <- zarr.conventions::zarr_table$new(z$get_node("/dsg/station"))
   expect_true(tbl$is_table)
   expect_equal(unclass(tbl$nrow), 5L)
 })
@@ -190,6 +190,6 @@ test_that("print() lists the collections", {
 test_that("Every collection is written to a Zarr store as a table", {
   skip_if_not_installed("zarr.conventions")
   z <- open_ncdf(.dsg_ts_two())$zarr()
-  expect_equal(unclass(zarr.conventions::zarr_convention_table$new(z$get_node("/station"))$nrow), 3L)
-  expect_equal(unclass(zarr.conventions::zarr_convention_table$new(z$get_node("/buoy"))$nrow), 4L)
+  expect_equal(unclass(zarr.conventions::zarr_table$new(z$get_node("/station"))$nrow), 3L)
+  expect_equal(unclass(zarr.conventions::zarr_table$new(z$get_node("/buoy"))$nrow), 4L)
 })

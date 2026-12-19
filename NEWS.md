@@ -5,9 +5,12 @@
 
 #### API
 - DSG support is provided through three new classes: `CFFeatureCollection`, `CFFeature` and `CFFeatureVariable`. A [new article](https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html) on the topic explains the logical model of the underlying CF structure and `ncdfCF` implementation in detail.
+- DSG feature collections can be exported to Zarr, using `CFDataset$zarr()`.
 
 #### Code
 - Package `data.table` is imported, rather than suggested as before, to support the DSG functionality.
+- Method `CFDataset$geozarr()` has been renamed to `CFDataset$zarr()`.
+- Development package `zarr.conventions` is in Suggests, fetched from `R-CF/zarr.conventions`.
 
 # ncdfCF 0.9.0
 

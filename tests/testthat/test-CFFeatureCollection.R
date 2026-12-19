@@ -561,14 +561,14 @@ test_that("write_zarr() creates the table in a group named after the collection"
   skip_if_not_installed("zarr.conventions")
   z <- zarr::create_zarr()
   .fc(.dsg_ts_encoded())$write_zarr(z$root)
-  expect_true(zarr.conventions::zarr_convention_table$new(z$get_node("/station"))$is_table)
+  expect_true(zarr.conventions::zarr_table$new(z$get_node("/station"))$is_table)
 })
 
 test_that("write_zarr() creates the table in a group with a given name", {
   skip_if_not_installed("zarr.conventions")
   z <- zarr::create_zarr()
   .fc(.dsg_ts_encoded())$write_zarr(z$root, "stations")
-  expect_true(zarr.conventions::zarr_convention_table$new(z$get_node("/stations"))$is_table)
+  expect_true(zarr.conventions::zarr_table$new(z$get_node("/stations"))$is_table)
 })
 
 test_that("write_zarr() keeps the cf_role attribute", {

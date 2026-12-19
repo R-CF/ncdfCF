@@ -234,7 +234,7 @@
 .zarr_table <- function(fc) {
   fn <- tempfile(fileext = ".zarr")
   fc$write_zarr(zarr::create_zarr(fn)$root)
-  zarr.conventions::zarr_convention_table$new(zarr::open_zarr(fn)$get_node(paste0("/", fc$name)))
+  zarr.conventions::zarr_table$new(zarr::open_zarr(fn)$get_node(paste0("/", fc$name)))
 }
 
 # The attributes of column `nm` of table `tbl`, without those of the `table`
