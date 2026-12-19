@@ -468,7 +468,7 @@ node with the name of the table.
 
 #### Returns
 
-The `zarr_convention_table` instance of the table, invisibly.
+The `zarr_table` instance of the table, invisibly.
 
 ------------------------------------------------------------------------
 

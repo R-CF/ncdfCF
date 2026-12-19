@@ -305,7 +305,7 @@ node with the indicated name already exists in the group.
 
 #### Usage
 
-    CFBounds$write_geozarr(grp, name, dims)
+    CFBounds$write_geozarr(grp, name, dims, unit = NULL)
 
 #### Arguments
 
@@ -322,6 +322,13 @@ node with the indicated name already exists in the group.
   Character vector with the dimension names of the object that these
   boundary values pertain to. The vertex dimension, named `"bnds"` for 2
   vertices and `"vertices"` otherwise, is prepended.
+
+- `unit`:
+
+  Optional character string. The unit to record in attribute "unit" of
+  the array. Omit it for the boundary values of an axis: their unit and
+  time definition are fields of the coordinates in the `cs` convention.
+  The CF attributes "units" and "calendar" are never written.
 
 #### Returns
 

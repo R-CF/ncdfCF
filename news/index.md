@@ -22,6 +22,28 @@
 - Package `data.table` is imported, rather than suggested as before, to
   support the DSG functionality.
 - Method `CFDataset$geozarr()` has been renamed to `CFDataset$zarr()`.
+- Export to GeoZarr follows the `cs` convention more closely (requires
+  geozarr \>= 0.4.0.9000):
+  - CF attributes that are covered by fields of the `cs` convention are
+    not written with the coordinates: “axis”, “units”, “bounds”,
+    “coordinate_defines”, “formula_terms”, “computed_standard_name”,
+    “calendar”, “climatology” and “positive”, as well as “actual_range”.
+    The data variable no longer writes “coordinates” in aggregation (the
+    attribute was misnamed “coords”).
+  - External time coordinate arrays carry no “unit” and “epoch”
+    attributes and external boundary arrays of axes no “units”: these
+    are fields of the coordinates that reference them. Geolocation
+    arrays and their boundary arrays have attribute “unit” with value
+    “degree”.
+  - An axis with a single coordinate has the direction of the axis
+    (e.g. “FUTURE” for a single time step), no longer “OTHER”.
+  - A discrete axis is an ordinal axis, without coordinates.
+    [`copy_to_geozarr()`](https://r-cf.github.io/ncdfCF/reference/copy_to_geozarr.md)
+    places data on such an axis by position; the axis must have the same
+    length as that of the GeoZarr array.
+- A climatology bounds variable is recognised from the “climatology”
+  attribute of its time coordinate variable (previously looked for as
+  “climatology_bounds”), so it is no longer read as a data variable.
 - Development package `zarr.conventions` is in Suggests, fetched from
   `R-CF/zarr.conventions`.
 

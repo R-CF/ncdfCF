@@ -639,8 +639,10 @@ An instance of
 ### `CFAxis$geozarr_attributes()`
 
 The attributes of this axis that are written with the GeoZarr
-coordinates of the axis. Attributes that are structural and are managed
-by the GeoZarr convention are left out.
+coordinates of the axis. Attributes that are covered by fields of the
+`cs` convention (axis abbreviation, unit, boundaries, parametric
+formula) are left out, as is "actual_range", which follows from the
+coordinate values.
 
 #### Usage
 

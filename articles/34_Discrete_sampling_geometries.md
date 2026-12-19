@@ -155,8 +155,8 @@ dimension. Most resources hold a single collection:
 
 ds <- open_ncdf(stations)
 ds
-#> <Dataset> file214d6ab4e12b 
-#> Resource   : /tmp/Rtmp79hqbO/file214d6ab4e12b.nc 
+#> <Dataset> file21fb14c196c8 
+#> Resource   : /tmp/Rtmpglu1n5/file21fb14c196c8.nc 
 #> Format     : netcdf4 
 #> Collection : discrete sampling geometry 
 #> Collections: station 

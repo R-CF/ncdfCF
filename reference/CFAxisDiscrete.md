@@ -44,6 +44,8 @@ ordinal values equal to the index into the axis.
 
 - [`CFAxisDiscrete$write()`](#method-CFAxisDiscrete-write)
 
+- [`CFAxisDiscrete$geozarr_coordinates()`](#method-CFAxisDiscrete-geozarr_coordinates)
+
 Inherited methods
 
 - [`CFObject$append_attribute()`](https://r-cf.github.io/ncdfCF/reference/CFObject.html#method-append_attribute)
@@ -66,7 +68,6 @@ Inherited methods
 - [`CFAxis$detach()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-detach)
 - [`CFAxis$geozarr_attributes()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-geozarr_attributes)
 - [`CFAxis$geozarr_axis()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-geozarr_axis)
-- [`CFAxis$geozarr_coordinates()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-geozarr_coordinates)
 - [`CFAxis$identical()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-identical)
 - [`CFAxis$peek()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-peek)
 - [`CFAxis$shard()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-shard)
@@ -308,3 +309,25 @@ attributes or values to write.
 #### Returns
 
 Self, invisibly.
+
+------------------------------------------------------------------------
+
+### `CFAxisDiscrete$geozarr_coordinates()`
+
+Create the GeoZarr coordinates for this axis. A discrete axis is an
+ordinal axis in the `cs` convention: it has no coordinate values.
+
+#### Usage
+
+    CFAxisDiscrete$geozarr_coordinates(grp)
+
+#### Arguments
+
+- `grp`:
+
+  Not used.
+
+#### Returns
+
+An instance of
+[geozarr::CoordinatesOrdinal](https://rdrr.io/pkg/geozarr/man/CoordinatesOrdinal.html).
