@@ -27,7 +27,8 @@
 #'
 #' * the data variables do not have the same axes, by name and in the same order;
 #' * an axis is not of the same type or, for time axes, does not have the same
-#'   calendar, unit and origin in all data variables;
+#'   calendar, unit and origin in all data variables, or it is a climatology
+#'   in only some of them;
 #' * the coordinates of an axis in `along` are partly increasing and partly
 #'   decreasing, or have gaps or interleave;
 #' * a discrete axis is named in `along`;
@@ -188,8 +189,9 @@ aggregate_geozarr <- function(x, location, along = NULL, var = NULL, name = NULL
 #' Specifically, the values of the (active) coordinates of each axis have to be
 #' a contiguous subset of the corresponding axis (by position) of the GeoZarr
 #' array. A discrete axis has no coordinate values: it is ordinal in the GeoZarr
-#' array and it has to have the same length as the axis of the array. An error
-#' is thrown if an axis does not meet these conditions.
+#' array and it has to have the same length as the axis of the array. A time
+#' axis has to be a climatology in both or in neither. An error is thrown if an
+#' axis does not meet these conditions.
 #'
 #' @param var A `CFVariable` instance to copy the data from.
 #' @param geozarr A `geozarr_array` instance to copy data to.
@@ -229,6 +231,9 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
     }
 
     var_crds <- var_ax$values
+    if (inherits(gza_crds, "CoordinatesTime") &&
+        !identical(gza_crds$climatology, inherits(var_ax$time, "CFClimatology")))
+      stop('Time axis "', axis_name, '" is a climatology in only one of the data variable and the GeoZarr array', call. = FALSE)
 
     target <- if (inherits(gza_crds, 'CoordinatesTime')) gza_crds$offsets
               else gza_crds$values
@@ -304,7 +309,8 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   else unit
 }
 
-# The unit, calendar and epoch of a `CFAxisTime`, as used by GeoZarr.
+# The unit, calendar, epoch and climatology flag of a `CFAxisTime`, as used by
+# GeoZarr.
 #' @noRd
 .axis_time_def <- function(ax) {
   tm <- ax$time
@@ -312,7 +318,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   epoch <- cal$origin_date
   if (cal$origin_time != "00:00:00")
     epoch <- paste(epoch, cal$origin_time, sep = "T")
-  list(unit = tm$unit, calendar = cal$name, epoch = epoch)
+  list(unit = tm$unit, calendar = cal$name, epoch = epoch, climatology = inherits(tm, "CFClimatology"))
 }
 
 # The direction of a `CFAxisVertical` for GeoZarr, from its "positive" attribute.
@@ -388,7 +394,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   if (is_time) {
     defs <- lapply(ax, .axis_time_def)
     if (!all(vapply(defs, identical, logical(1L), defs[[1L]])))
-      stop("Axis '", name, "' has different units, calendars or epochs in the data variables", call. = FALSE)
+      stop("Axis '", name, "' has different units, calendars, epochs or climatology in the data variables", call. = FALSE)
   }
 
   if (is_vertical) {
@@ -439,6 +445,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
     out$unit <- defs[[1L]]$unit
     out$calendar <- defs[[1L]]$calendar
     out$epoch <- defs[[1L]]$epoch
+    if (defs[[1L]]$climatology) out$climatology <- TRUE
   } else if (!is_char && !is_discrete)
     out$unit <- .axis_unit(first)
   Filter(Negate(is.null), out)
@@ -461,7 +468,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
 #   dimension of the aggregated array, placed after the dimensional axes in the
 #   order given in `along`. It has to be a scalar axis in every variable.
 #   Scalar axes that are not in `along` are ignored.
-# * Time axes have to agree in unit, calendar and epoch. Vertical axes have to
+# * Time axes have to agree in unit, calendar, epoch and climatology. Vertical axes have to
 #   agree in their "positive" attribute.
 # * Discrete axes cannot be aggregated along.
 # * `chunking` is an optional named numeric vector with chunk weights for the

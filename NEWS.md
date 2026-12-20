@@ -6,6 +6,7 @@
 #### API
 - DSG support is provided through three new classes: `CFFeatureCollection`, `CFFeature` and `CFFeatureVariable`. A [new article](https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html) on the topic explains the logical model of the underlying CF structure and `ncdfCF` implementation in detail.
 - DSG feature collections can be exported to Zarr, using `CFDataset$zarr()`.
+- Climatological time axes are exported to Zarr with the `climatology` flag in the time definition of the `cs` convention, by `CFDataset$zarr()` and `aggregate_geozarr()`. Climatological and ordinary time axes cannot be aggregated together, and `copy_to_geozarr()` checks that the time axes of the data variable and the GeoZarr array are both climatologies or neither.
 
 #### Code
 - Package `data.table` is imported, rather than suggested as before, to support the DSG functionality.

@@ -374,7 +374,8 @@ test_that("copy_to_geozarr() attributes and data survive re-opening the store", 
 # With `bounds` the time axis has bounds [t, t + 1]. The data variable is of type
 # `vtype` and has attributes `atts`, a named list of list(type, value). With
 # `crs`, a named list of attribute values, the variable has a grid mapping.
-make_time_nc <- function(times, lat = 0:2, bounds = FALSE, vtype = "NC_FLOAT", atts = list(), crs = NULL, lon = 0:1) {
+make_time_nc <- function(times, lat = 0:2, bounds = FALSE, vtype = "NC_FLOAT", atts = list(), crs = NULL, lon = 0:1,
+                         climatology = FALSE) {
   fn <- tempfile(fileext = ".nc")
   nc <- RNetCDF::create.nc(fn, format = "netcdf4")
   RNetCDF::dim.def.nc(nc, "lon", length(lon))
@@ -403,6 +404,12 @@ make_time_nc <- function(times, lat = 0:2, bounds = FALSE, vtype = "NC_FLOAT", a
     RNetCDF::att.put.nc(nc, "time", "bounds", "NC_CHAR", "time_bnds")
     RNetCDF::var.def.nc(nc, "time_bnds", "NC_DOUBLE", c("nv", "time"))
     RNetCDF::var.put.nc(nc, "time_bnds", rbind(times, times + 1))
+  } else if (climatology) {
+    # Climatology over 10 years: from the time value to 10 years later
+    RNetCDF::dim.def.nc(nc, "nv", 2L)
+    RNetCDF::att.put.nc(nc, "time", "climatology", "NC_CHAR", "climatology_bnds")
+    RNetCDF::var.def.nc(nc, "climatology_bnds", "NC_DOUBLE", c("nv", "time"))
+    RNetCDF::var.put.nc(nc, "climatology_bnds", rbind(times - 0.5, times + 3652.5))
   }
   RNetCDF::var.put.nc(nc, "time", times)
 
@@ -1767,4 +1774,61 @@ test_that("write_geozarr() gives axes with a single value the direction of the a
   v <- open_ncdf(fn)$zarr()$get_node("/v")
   expect_equal(cs_axis(v, "lon")$coordinates[[1L]]$direction, "EAST")
   expect_equal(cs_axis(v, "time")$coordinates[[1L]]$direction, "FUTURE")
+})
+
+# --- climatology --------------------------------------------------------------
+
+cs_time <- function(arr) cs_axis(arr, "time")$coordinates[[1L]]
+
+test_that("write_geozarr() flags a climatological time axis", {
+  skip_if_not_installed("RNetCDF")
+  skip_if_not_installed("geozarr")
+  fn <- make_time_nc(c(15, 45), climatology = TRUE)
+  on.exit(unlink(fn))
+  crd <- cs_time(open_ncdf(fn)$zarr()$get_node("/v"))
+  expect_true(crd$time$climatology)
+  expect_false(is.null(crd$boundaries))
+})
+
+test_that("write_geozarr() does not flag an ordinary time axis", {
+  skip_if_not_installed("RNetCDF")
+  skip_if_not_installed("geozarr")
+  fn <- make_time_nc(0:2, bounds = TRUE)
+  on.exit(unlink(fn))
+  expect_null(cs_time(open_ncdf(fn)$zarr()$get_node("/v"))$time$climatology)
+})
+
+test_that(".aggregate_axes() keeps the climatology flag", {
+  skip_if_not_installed("RNetCDF")
+  fns <- c(make_time_nc(c(15, 45), climatology = TRUE), make_time_nc(c(74, 105), climatology = TRUE))
+  on.exit(unlink(fns))
+  res <- .aggregate_axes(open_vars(fns)$vars, "time")
+  expect_true(res$time$climatology)
+  expect_equal(dim(res$time$boundaries), c(2L, 4L))
+})
+
+test_that(".aggregate_axes() sets no climatology flag for ordinary time axes", {
+  skip_if_not_installed("RNetCDF")
+  fns <- c(make_time_nc(0:2), make_time_nc(3:5))
+  on.exit(unlink(fns))
+  expect_null(.aggregate_axes(open_vars(fns)$vars, "time")$time$climatology)
+})
+
+test_that(".aggregate_axes() fails when only some time axes are climatologies", {
+  skip_if_not_installed("RNetCDF")
+  fns <- c(make_time_nc(c(15, 45), climatology = TRUE), make_time_nc(c(74, 105), bounds = TRUE))
+  on.exit(unlink(fns))
+  expect_error(.aggregate_axes(open_vars(fns)$vars, "time"), "epochs or climatology")
+})
+
+test_that("copy_to_geozarr() fails when only one time axis is a climatology", {
+  skip_if_not_installed("RNetCDF")
+  skip_if_not_installed("geozarr")
+  fns <- c(make_time_nc(c(15, 45), climatology = TRUE), make_time_nc(c(15, 45), bounds = TRUE))
+  on.exit(unlink(fns))
+  ov <- open_vars(fns)
+  grp <- zarr::create_zarr()$add_group("/", "g")
+  gza <- geozarr::create_geozarr_array("v", grp, .aggregate_axes(ov$vars[1L], "time"), "float32")
+  expect_error(copy_to_geozarr(ov$vars[[2L]], gza), "climatology in only one")
+  expect_silent(copy_to_geozarr(ov$vars[[1L]], gza))
 })

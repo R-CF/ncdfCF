@@ -465,7 +465,8 @@ CFAxisTime <- R6::R6Class("CFAxisTime",
         }
       }
 
-      geozarr::CoordinatesTime$new(self$name, dir, unit, epoch, calendar, vals, bnds, atts)
+      geozarr::CoordinatesTime$new(self$name, dir, unit, epoch, calendar, vals, bnds, atts,
+                                   climatology = inherits(private$.tm, "CFClimatology"))
     }
   ),
   active = list(
