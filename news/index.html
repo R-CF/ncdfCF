@@ -51,6 +51,7 @@
 <h5 id="api-development-version">API<a class="anchor" aria-label="anchor" href="#api-development-version"></a></h5>
 <ul><li>DSG support is provided through three new classes: <code>CFFeatureCollection</code>, <code>CFFeature</code> and <code>CFFeatureVariable</code>. A <a href="https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html">new article</a> on the topic explains the logical model of the underlying CF structure and <code>ncdfCF</code> implementation in detail.</li>
 <li>DSG feature collections can be exported to Zarr, using <code>CFDataset$zarr()</code>.</li>
+<li>Climatological time axes are exported to Zarr with the <code>climatology</code> flag in the time definition of the <code>cs</code> convention, by <code>CFDataset$zarr()</code> and <code><a href="../reference/aggregate_geozarr.html">aggregate_geozarr()</a></code>. Climatological and ordinary time axes cannot be aggregated together, and <code><a href="../reference/copy_to_geozarr.html">copy_to_geozarr()</a></code> checks that the time axes of the data variable and the GeoZarr array are both climatologies or neither.</li>
 </ul></div>
 <div class="section level5">
 <h5 id="code-development-version">Code<a class="anchor" aria-label="anchor" href="#code-development-version"></a></h5>
