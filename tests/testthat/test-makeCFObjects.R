@@ -3,7 +3,7 @@
 test_that("create_ncdf() makes a virtual data set with minimal attributes", {
   ds <- create_ncdf()
   expect_s3_class(ds, "CFDataset")
-  expect_equal(ds$conventions, "CF-1.13")
+  expect_equal(ds$conventions, "CF-1.14")
   expect_true(grepl("Newly created.", ds$attribute("history"), fixed = TRUE))
   expect_null(ds$uri)
 })

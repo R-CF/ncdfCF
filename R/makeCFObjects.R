@@ -10,7 +10,7 @@ create_ncdf <- function() {
   root <- CFGroup$new("", parent = ds)
 
   # Minimal attributes
-  root$set_attribute("Conventions", "NC_CHAR", "CF-1.13")
+  root$set_attribute("Conventions", "NC_CHAR", "CF-1.14")
   root$set_attribute("history", "NC_CHAR", .history_entry("Newly created."))
 
   ds$root <- root

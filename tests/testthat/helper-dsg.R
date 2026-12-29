@@ -11,7 +11,7 @@
   nc <- RNetCDF::create.nc(fn, format = "netcdf4")
   on.exit(RNetCDF::close.nc(nc))
   for (d in names(dims)) RNetCDF::dim.def.nc(nc, d, dims[[d]])
-  RNetCDF::att.put.nc(nc, "NC_GLOBAL", "Conventions", "NC_CHAR", "CF-1.13")
+  RNetCDF::att.put.nc(nc, "NC_GLOBAL", "Conventions", "NC_CHAR", "CF-1.14")
   if (!is.null(feature_type))
     RNetCDF::att.put.nc(nc, "NC_GLOBAL", "featureType", "NC_CHAR", feature_type)
   for (v in vars) {

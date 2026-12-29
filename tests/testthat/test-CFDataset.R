@@ -11,14 +11,14 @@
          atts = list(units = "K", long_name = "temperature", standard_name = "air_temperature")),
     list(name = "g1/pr", type = "NC_FLOAT", dims = c("lon", "lat"), data = array(5:8, c(2, 2)),
          atts = list(units = "mm"))
-  ), gatts = list(Conventions = "CF-1.13", title = "Test"))
+  ), gatts = list(Conventions = "CF-1.14", title = "Test"))
 }
 
 test_that("A data set prints its properties, variables and attributes", {
   ds <- open_ncdf(.write_grouped())
   out <- capture.output(print(ds))
   expect_true(any(grepl("^<Dataset>", out)))
-  expect_true(any(grepl("Conventions: CF-1.13", out)))
+  expect_true(any(grepl("Conventions: CF-1.14", out)))
   expect_true(any(grepl("Has groups : TRUE", out)))
   expect_true(any(grepl("Variables:", out)))
   expect_true(any(grepl("title", out)))
@@ -173,7 +173,7 @@ test_that("A discrete sampling geometry is written to a Zarr store as a table", 
 test_that("A discrete sampling geometry has its global attributes on the anchor group", {
   skip_if_not_installed("zarr.conventions")
   z <- open_ncdf(.dsg_ts_encoded())$zarr()
-  expect_equal(z$root$attributes$Conventions, "CF-1.13")
+  expect_equal(z$root$attributes$Conventions, "CF-1.14")
   expect_equal(z$root$attributes$featureType, "timeSeries")
 })
 

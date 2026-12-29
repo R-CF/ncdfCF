@@ -46,7 +46,7 @@
     list(name = "PRES", type = "NC_DOUBLE", dims = "row", data = as.numeric(1:n),
          atts = list(units = "decibar", ancillary_variables = "PRES_QC", coordinates = "time latitude longitude")),
     list(name = "PRES_QC", type = "NC_BYTE", dims = "row", data = rep(1L, n))
-  ), gatts = c(list(Conventions = "CF-1.13"), if (!is.null(feature_type)) list(featureType = feature_type)))
+  ), gatts = c(list(Conventions = "CF-1.14"), if (!is.null(feature_type)) list(featureType = feature_type)))
 }
 
 # Names of the axes of a CF variable.

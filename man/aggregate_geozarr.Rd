@@ -88,7 +88,8 @@ The following conditions throw an error:
 \itemize{
 \item the data variables do not have the same axes, by name and in the same order;
 \item an axis is not of the same type or, for time axes, does not have the same
-calendar, unit and origin in all data variables;
+calendar, unit and origin in all data variables, or it is a climatology
+in only some of them;
 \item the coordinates of an axis in \code{along} are partly increasing and partly
 decreasing, or have gaps or interleave;
 \item a discrete axis is named in \code{along};
