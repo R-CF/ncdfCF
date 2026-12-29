@@ -49,5 +49,5 @@ array. Specifically, the values of the (active) coordinates of each axis
 have to be a contiguous subset of the corresponding axis (by position)
 of the GeoZarr array. A discrete axis has no coordinate values: it is
 ordinal in the GeoZarr array and it has to have the same length as the
-axis of the array. An error is thrown if an axis does not meet these
-conditions.
+axis of the array. A time axis has to be a climatology in both or in
+neither. An error is thrown if an axis does not meet these conditions.

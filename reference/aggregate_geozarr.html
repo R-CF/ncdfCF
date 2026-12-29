@@ -165,7 +165,8 @@ their boundary values. The coordinates of the data variables have to be
 contiguous subsets of the aggregated axis.</p>
 <p>The following conditions throw an error:</p><ul><li><p>the data variables do not have the same axes, by name and in the same order;</p></li>
 <li><p>an axis is not of the same type or, for time axes, does not have the same
-calendar, unit and origin in all data variables;</p></li>
+calendar, unit and origin in all data variables, or it is a climatology
+in only some of them;</p></li>
 <li><p>the coordinates of an axis in <code>along</code> are partly increasing and partly
 decreasing, or have gaps or interleave;</p></li>
 <li><p>a discrete axis is named in <code>along</code>;</p></li>

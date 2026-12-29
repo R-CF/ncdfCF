@@ -64,7 +64,7 @@ dimnames(arr) <- list(lat = c(45, 44, 43, 42, 41, 40), lon = c(0, 1, 2, 3, 4),
 (obj <- as_CF("a_new_CF_object", arr))
 #> <Variable> a_new_CF_object 
 #> 
-#> Values: [-2.264847 ... 2.230441] 
+#> Values: [-2.501899 ... 2.113509] 
 #>     NA: 0 (0.0%)
 #> 
 #> Axes:
@@ -75,7 +75,7 @@ dimnames(arr) <- list(lat = c(45, 44, 43, 42, 41, 40), lon = c(0, 1, 2, 3, 4),
 #> 
 #> Attributes:
 #>  name         type      length value              
-#>  actual_range NC_DOUBLE 2      -2.264847, 2.230441
+#>  actual_range NC_DOUBLE 2      -2.501899, 2.113509
 
 # Axes are of a specific type and have basic attributes set
 obj$axes[["lat"]]

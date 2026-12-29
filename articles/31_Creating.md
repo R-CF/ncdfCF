@@ -15,13 +15,13 @@ library(ncdfCF)
 #> Resource   : (virtual) 
 #> Format     : netcdf4 
 #> Collection : Generic netCDF data 
-#> Conventions: CF-1.13 
+#> Conventions: CF-1.14 
 #> Has groups : FALSE 
 #> 
 #> Attributes:
 #>  name        type    length value                         
-#>  Conventions NC_CHAR  7     CF-1.13                       
-#>  history     NC_CHAR 54     2026-12-20T20:50:19Z ncdfCF...
+#>  Conventions NC_CHAR  7     CF-1.14                       
+#>  history     NC_CHAR 54     2026-12-29T15:45:22Z ncdfCF...
 ```
 
 The data set is created in memory (`Resource : (virtual)`) and you can

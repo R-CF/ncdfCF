@@ -110,7 +110,8 @@ The following conditions throw an error:
   order;
 
 - an axis is not of the same type or, for time axes, does not have the
-  same calendar, unit and origin in all data variables;
+  same calendar, unit and origin in all data variables, or it is a
+  climatology in only some of them;
 
 - the coordinates of an axis in `along` are partly increasing and partly
   decreasing, or have gaps or interleave;
