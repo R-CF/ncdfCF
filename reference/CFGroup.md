@@ -121,7 +121,7 @@ very well invalidate the CF objects or even the netCDF file.
 
 - [`CFGroup$write_variables()`](#method-CFGroup-write_variables)
 
-- [`CFGroup$write_geozarr()`](#method-CFGroup-write_geozarr)
+- [`CFGroup$write_zarr()`](#method-CFGroup-write_zarr)
 
 Inherited methods
 
@@ -493,14 +493,14 @@ Self, invisibly.
 
 ------------------------------------------------------------------------
 
-### `CFGroup$write_geozarr()`
+### `CFGroup$write_zarr()`
 
 Write this group to a Zarr store. Iterate over contained objects and
 walk through the hierarchy.
 
 #### Usage
 
-    CFGroup$write_geozarr(grp, external = "", geolocation = "")
+    CFGroup$write_zarr(grp, external = "", geolocation = "")
 
 #### Arguments
 

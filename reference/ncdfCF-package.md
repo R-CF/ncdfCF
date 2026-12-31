@@ -189,7 +189,7 @@ data, with different selection methods.
   `data.table` where every row consists of the permutation of the axis
   coordinates and a final data value.
 
-- `write_geozarr()`: (requires the `geozarr` package) Copy the data
+- `write_zarr()`: (requires the `geozarr` package) Copy the data
   variable to a group in a Zarr store, using GeoZarr conventions.
 
 ***New data variables***

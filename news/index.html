@@ -51,18 +51,27 @@
 <h5 id="api-development-version">API<a class="anchor" aria-label="anchor" href="#api-development-version"></a></h5>
 <ul><li>DSG support is provided through three new classes: <code>CFFeatureCollection</code>, <code>CFFeature</code> and <code>CFFeatureVariable</code>. A <a href="https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html">new article</a> on the topic explains the logical model of the underlying CF structure and <code>ncdfCF</code> implementation in detail.</li>
 <li>DSG feature collections can be exported to Zarr, using <code>CFDataset$zarr()</code>.</li>
+<li>Parametric vertical coordinates are exported to Zarr, by <code>CFDataset$zarr()</code> and <code>CFVariable$write_zarr()</code>, with the parametric definition of the <code>cs</code> convention. All formulas of CF Appendix D are supported except “ocean_double_sigma_coordinate”. An axis that cannot be exported with its definition, such as on a staggered grid where the formula terms do not have the axes of the data variable, is written with its plain coordinate values and a warning. See <code>CFAxisVertical$geozarr_axis()</code> for details. The formula terms are written to the group for external coordinates, not as data variables.</li>
+<li>
+<code><a href="../reference/aggregate_geozarr.html">aggregate_geozarr()</a></code> supports parametric vertical coordinates. Formula terms that vary along the aggregated axes, such as the surface pressure over time, are aggregated with the data. The parametric axis itself cannot be aggregated along: that is an error, where previously the plain coordinate values were combined.</li>
 <li>Climatological time axes are exported to Zarr with the <code>climatology</code> flag in the time definition of the <code>cs</code> convention, by <code>CFDataset$zarr()</code> and <code><a href="../reference/aggregate_geozarr.html">aggregate_geozarr()</a></code>. Climatological and ordinary time axes cannot be aggregated together, and <code><a href="../reference/copy_to_geozarr.html">copy_to_geozarr()</a></code> checks that the time axes of the data variable and the GeoZarr array are both climatologies or neither.</li>
 </ul></div>
 <div class="section level5">
 <h5 id="code-development-version">Code<a class="anchor" aria-label="anchor" href="#code-development-version"></a></h5>
 <ul><li>Package <code>data.table</code> is imported, rather than suggested as before, to support the DSG functionality.</li>
-<li>Method <code>CFDataset$geozarr()</code> has been renamed to <code>CFDataset$zarr()</code>.</li>
+<li>Method <code>CFDataset$geozarr()</code> has been renamed to <code>CFDataset$zarr()</code>. Likewise, the <code>write_geozarr()</code> methods of <code>CFVariable</code>, <code>CFGroup</code>, <code>CFBounds</code> and <code>CFAuxiliaryLongLat</code> are now <code>write_zarr()</code>.</li>
+<li>Data variables without an X or Y axis, such as a time series, are exported to Zarr with their coordinates. Previously the export of a data set with such a variable failed.</li>
 <li>Export to GeoZarr follows the <code>cs</code> convention more closely (requires geozarr &gt;= 0.4.0.9000):
 <ul><li>CF attributes that are covered by fields of the <code>cs</code> convention are not written with the coordinates: “axis”, “units”, “bounds”, “coordinate_defines”, “formula_terms”, “computed_standard_name”, “calendar”, “climatology” and “positive”, as well as “actual_range”. The data variable no longer writes “coordinates” in aggregation (the attribute was misnamed “coords”).</li>
 <li>External time coordinate arrays carry no “unit” and “epoch” attributes and external boundary arrays of axes no “units”: these are fields of the coordinates that reference them. Geolocation arrays and their boundary arrays have attribute “unit” with value “degree”.</li>
 <li>An axis with a single coordinate has the direction of the axis (e.g. “FUTURE” for a single time step), no longer “OTHER”.</li>
 <li>A discrete axis is an ordinal axis, without coordinates. <code><a href="../reference/copy_to_geozarr.html">copy_to_geozarr()</a></code> places data on such an axis by position; the axis must have the same length as that of the GeoZarr array.</li>
 </ul></li>
+<li>With a parametric vertical axis, the CRS written to Zarr has no vertical component: that applies to the computed coordinates.</li>
+<li>Boundary variables of formula terms are no longer read as data variables. Opening a file no longer fails when a formula term has a “bounds” attribute, or when an axis that is not recognised as vertical has a “formula_terms” attribute.</li>
+<li>A vertical axis with standard name “atmosphere_hybrid_sigma_ln_pressure_coordinate” is recognised.</li>
+<li>Subsetting a data variable along a parametric vertical axis retains the formula terms. Subsetting works when a formula term is not on file.</li>
+<li>A formula term that is warped from an auxiliary longitude-latitude grid returns its data, rather than 0.</li>
 <li>A climatology bounds variable is recognised from the “climatology” attribute of its time coordinate variable (previously looked for as “climatology_bounds”), so it is no longer read as a data variable.</li>
 <li>Development package <code>zarr.conventions</code> is in Suggests, fetched from <code>R-CF/zarr.conventions</code>.</li>
 </ul></div>

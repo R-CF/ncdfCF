@@ -81,6 +81,10 @@ https://www.myroms.org/wiki/Vertical_S-coordinate
 
 - [`CFAxisVertical$geozarr_attributes()`](#method-CFAxisVertical-geozarr_attributes)
 
+- [`CFAxisVertical$geozarr_axis()`](#method-CFAxisVertical-geozarr_axis)
+
+- [`CFAxisVertical$parametric_definition()`](#method-CFAxisVertical-parametric_definition)
+
 - [`CFAxisVertical$geozarr_coordinates()`](#method-CFAxisVertical-geozarr_coordinates)
 
 Inherited methods
@@ -100,7 +104,6 @@ Inherited methods
 - [`CFAxis$can_append()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-can_append)
 - [`CFAxis$configure_terms()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-configure_terms)
 - [`CFAxis$copy_terms()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-copy_terms)
-- [`CFAxis$geozarr_axis()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-geozarr_axis)
 - [`CFAxis$peek()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-peek)
 - [`CFAxis$shard()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-shard)
 - [`CFAxis$write()`](https://r-cf.github.io/ncdfCF/reference/CFAxis.html#method-write)
@@ -453,6 +456,122 @@ by the GeoZarr convention are left out.
 #### Returns
 
 A named `list` of attributes.
+
+------------------------------------------------------------------------
+
+### `CFAxisVertical$geozarr_axis()`
+
+Create the GeoZarr coordinate system axis for this axis, inclusive of
+auxiliary coordinates, boundary values and the parametric definition.
+
+#### Usage
+
+    CFAxisVertical$geozarr_axis(grp, external = "..", var = NULL)
+
+#### Arguments
+
+- `grp`:
+
+  An instance of `zarr_group` where the axis will be located in the Zarr
+  store, as well as the terms of a parametric axis.
+
+- `external`:
+
+  Character string. The path to `grp`, relative to the Zarr array of the
+  data variable.
+
+- `var`:
+
+  The
+  [CFVariable](https://r-cf.github.io/ncdfCF/reference/CFVariable.md)
+  that is being written. If `NULL` (default) or a formula term, the
+  parametric definition is not included.
+
+#### Details
+
+A parametric axis is written according to the `cs` convention:
+
+- Terms that are a single value, or that are short and vary along this
+  axis only, are included in the definition. Other terms are written to
+  Zarr arrays in `grp`, with the name of the netCDF variable. A term
+  that is not on file has a value of 0.
+
+- All pressures or lengths have the same unit, that of the largest term.
+  Terms without a "units" attribute are taken to have that unit.
+
+- The boundary values of terms are taken from the "formula_terms"
+  attribute of the boundary variable of this axis, or from the "bounds"
+  attribute of the term. If any term that varies along this axis does
+  not have them, no boundary values are written.
+
+- The datum of computed heights is taken from the standard names of the
+  terms and the grid mapping of the data variable.
+
+A warning is given and the axis is written with its plain coordinate
+values, without parametric definition, when:
+
+- The formula is not supported by the `cs` convention, such as
+  "ocean_double_sigma_coordinate".
+
+- There is no data for term "p0", "ps", "depth" or "ztop", or for the
+  term that is held by the coordinates.
+
+- A term does not have the axes of the data variable, as with staggered
+  grids.
+
+- A term has a unit that is not a common unit of pressure or length, or
+  none of the terms has a unit.
+
+- The coordinate values are not monotonic.
+
+- The heights are relative to an ellipsoid.
+
+- A Zarr array with the name of the term but a different shape exists.
+
+#### Returns
+
+An instance of
+[geozarr::CoordinateSystemAxis](https://rdrr.io/pkg/geozarr/man/CoordinateSystemAxis.html).
+
+------------------------------------------------------------------------
+
+### `CFAxisVertical$parametric_definition()`
+
+Compile the definition of this parametric axis for export to Zarr with
+the `cs` convention, without writing anything. Used internally. See
+`geozarr_axis()` for the conditions under which there is no definition;
+these signal a condition of class "ncdfCF_not_parametric".
+
+#### Usage
+
+    CFAxisVertical$parametric_definition(var)
+
+#### Arguments
+
+- `var`:
+
+  The
+  [CFVariable](https://r-cf.github.io/ncdfCF/reference/CFVariable.md)
+  that is being written.
+
+#### Returns
+
+A `list` with elements:
+
+- "formula", "unit" and "id": the name of the formula, the unit of the
+  dimensional terms and the vertical CRS, `NULL` for pressures.
+
+- "coordinates": a `list` with the "values", "bounds", "unit",
+  "direction" and "attributes" of the coordinates. There are no "values"
+  if the formula does not use them.
+
+- "terms": a named `list` by term. Each element is a `list` with either
+  a "value", or with the "obj" that has the data, its "name", "dims" and
+  "shape", and the "scale" to convert it to the unit of the definition.
+
+- "boundaries": a named `list` by varying term, each a `list` with the
+  [CFBounds](https://r-cf.github.io/ncdfCF/reference/CFBounds.md) "obj"
+  and the "values" in the unit and order of the definition.
 
 ------------------------------------------------------------------------
 

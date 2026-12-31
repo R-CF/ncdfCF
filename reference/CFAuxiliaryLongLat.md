@@ -83,7 +83,7 @@ has no practical purpose.
 
 - [`CFAuxiliaryLongLat$attach_to_group()`](#method-CFAuxiliaryLongLat-attach_to_group)
 
-- [`CFAuxiliaryLongLat$write_geozarr()`](#method-CFAuxiliaryLongLat-write_geozarr)
+- [`CFAuxiliaryLongLat$write_zarr()`](#method-CFAuxiliaryLongLat-write_zarr)
 
 - [`CFAuxiliaryLongLat$detach()`](#method-CFAuxiliaryLongLat-detach)
 
@@ -234,7 +234,7 @@ Self, invisibly.
 
 ------------------------------------------------------------------------
 
-### `CFAuxiliaryLongLat$write_geozarr()`
+### `CFAuxiliaryLongLat$write_zarr()`
 
 Write the longitude and latitude grids, and their boundary values if
 set, to new Zarr arrays in a Zarr group. Arrays that already exist in
@@ -243,7 +243,7 @@ same grids, are not written again.
 
 #### Usage
 
-    CFAuxiliaryLongLat$write_geozarr(grp, from = grp, dims = NULL)
+    CFAuxiliaryLongLat$write_zarr(grp, from = grp, dims = NULL)
 
 #### Arguments
 

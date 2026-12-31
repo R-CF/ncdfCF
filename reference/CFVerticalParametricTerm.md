@@ -16,6 +16,12 @@ This class represents a formula term for a parametric vertical axis.
   Logical flag that indicates of the instance has an associated data
   variable. If not, the instance will report `0` as its data.
 
+- `in_definition`:
+
+  Logical flag that indicates if the term was written to a Zarr store as
+  part of the parametric definition of a vertical axis. If not, the term
+  is written like any data variable. Used internally.
+
 - `values`:
 
   (read-only) The values of the parametric term. Depending on the
@@ -67,7 +73,7 @@ Inherited methods
 - [`CFVariable$terra()`](https://r-cf.github.io/ncdfCF/reference/CFVariable.html#method-terra)
 - [`CFVariable$time()`](https://r-cf.github.io/ncdfCF/reference/CFVariable.html#method-time)
 - [`CFVariable$write()`](https://r-cf.github.io/ncdfCF/reference/CFVariable.html#method-write)
-- [`CFVariable$write_geozarr()`](https://r-cf.github.io/ncdfCF/reference/CFVariable.html#method-write_geozarr)
+- [`CFVariable$write_zarr()`](https://r-cf.github.io/ncdfCF/reference/CFVariable.html#method-write_zarr)
 
 ------------------------------------------------------------------------
 

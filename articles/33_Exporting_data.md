@@ -253,8 +253,10 @@ successfully to `geozarr`, with some caveats.
 
 - All coordinate system constructs are exported to `geozarr`, including
   auxiliary lat-long grids, scalar axes and auxiliary coordinates.
-  Support for parametric vertical coordinates will be added in the near
-  future. For regularly-spaced coordinates no separate Zarr arrays (like
+  Parametric vertical coordinates are exported with their formula and
+  terms by the `CFDataset$zarr()` method and by
+  [`aggregate_geozarr()`](https://r-cf.github.io/ncdfCF/reference/aggregate_geozarr.md).
+  For regularly-spaced coordinates no separate Zarr arrays (like
   coordinate variables in netCDF) are created - the values are
   compressed and stored inline with the attributes of the Zarr array
   constructed for the referring data variable.
@@ -285,7 +287,7 @@ in the `netcdf` library, but CF attached a different semantic meaning to
 it). When data are copied from CF variables to GeoZarr arrays, for
 instance with
 [`copy_to_geozarr()`](https://r-cf.github.io/ncdfCF/reference/copy_to_geozarr.md)
-or `CFVariable$write_geozarr()`, the CF attributes for missing data are
+or `CFVariable$write_zarr()`, the CF attributes for missing data are
 translated into a small, unambiguous encoding. This section describes
 that translation.
 

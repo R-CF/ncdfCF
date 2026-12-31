@@ -127,6 +127,8 @@ will access the standard names table.</p></dd>
 <li><p><a href="#method-CFAxisVertical-subset"><code>CFAxisVertical$subset()</code></a></p></li>
 <li><p><a href="#method-CFAxisVertical-subset_parametric_terms"><code>CFAxisVertical$subset_parametric_terms()</code></a></p></li>
 <li><p><a href="#method-CFAxisVertical-geozarr_attributes"><code>CFAxisVertical$geozarr_attributes()</code></a></p></li>
+<li><p><a href="#method-CFAxisVertical-geozarr_axis"><code>CFAxisVertical$geozarr_axis()</code></a></p></li>
+<li><p><a href="#method-CFAxisVertical-parametric_definition"><code>CFAxisVertical$parametric_definition()</code></a></p></li>
 <li><p><a href="#method-CFAxisVertical-geozarr_coordinates"><code>CFAxisVertical$geozarr_coordinates()</code></a></p></li>
 </ul></div><p><details><summary>Inherited methods</summary><ul><li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFObject" data-id="append_attribute"><a href="CFObject.html#method-append_attribute"><code>CFObject$append_attribute()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFObject" data-id="attribute"><a href="CFObject.html#method-attribute"><code>CFObject$attribute()</code></a></span></li>
@@ -143,7 +145,6 @@ will access the standard names table.</p></dd>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="can_append"><a href="CFAxis.html#method-can_append"><code>CFAxis$can_append()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="configure_terms"><a href="CFAxis.html#method-configure_terms"><code>CFAxis$configure_terms()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="copy_terms"><a href="CFAxis.html#method-copy_terms"><code>CFAxis$copy_terms()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="geozarr_axis"><a href="CFAxis.html#method-geozarr_axis"><code>CFAxis$geozarr_axis()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="peek"><a href="CFAxis.html#method-peek"><code>CFAxis$peek()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="shard"><a href="CFAxis.html#method-shard"><code>CFAxis$shard()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="write"><a href="CFAxis.html#method-write"><code>CFAxis$write()</code></a></span></li>
@@ -457,16 +458,107 @@ managed by the GeoZarr convention are left out.</p><div class="section">
 
 </div>
 
+<p></p><hr><a id="method-CFAxisVertical-geozarr_axis"></a><div class="section">
+<h3 id="cfaxisvertical-geozarr-axis-"><code>CFAxisVertical$geozarr_axis()</code><a class="anchor" aria-label="anchor" href="#cfaxisvertical-geozarr-axis-"></a></h3>
+<p>Create the GeoZarr coordinate system axis for this axis,
+inclusive of auxiliary coordinates, boundary values and the parametric
+definition.</p><div class="section">
+<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFAxisVertical</span><span class="op">$</span><span class="fu">geozarr_axis</span><span class="op">(</span><span class="va">grp</span>, external <span class="op">=</span> <span class="st">".."</span>, var <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>grp</code></dt>
+<dd><p>An instance of <code>zarr_group</code> where the axis will be located in
+the Zarr store, as well as the terms of a parametric axis.</p></dd>
+
+      <dt><code>external</code></dt>
+<dd><p>Character string. The path to <code>grp</code>, relative to the Zarr
+array of the data variable.</p></dd>
+
+      <dt><code>var</code></dt>
+<dd><p>The <a href="CFVariable.html">CFVariable</a> that is being written. If <code>NULL</code> (default) or
+a formula term, the parametric definition is not included.</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h4>
+<p>A parametric axis is written according to the <code>cs</code> convention:</p><ul><li><p>Terms that are a single value, or that are short and vary along this
+axis only, are included in the definition. Other terms are written to
+Zarr arrays in <code>grp</code>, with the name of the netCDF variable. A term that
+is not on file has a value of 0.</p></li>
+<li><p>All pressures or lengths have the same unit, that of the largest
+term. Terms without a "units" attribute are taken to have that unit.</p></li>
+<li><p>The boundary values of terms are taken from the "formula_terms"
+attribute of the boundary variable of this axis, or from the "bounds"
+attribute of the term. If any term that varies along this axis does not
+have them, no boundary values are written.</p></li>
+<li><p>The datum of computed heights is taken from the standard names of the
+terms and the grid mapping of the data variable.</p></li>
+</ul><p>A warning is given and the axis is written with its plain coordinate
+values, without parametric definition, when:</p><ul><li><p>The formula is not supported by the <code>cs</code> convention, such as
+"ocean_double_sigma_coordinate".</p></li>
+<li><p>There is no data for term "p0", "ps", "depth" or "ztop", or for the
+term that is held by the coordinates.</p></li>
+<li><p>A term does not have the axes of the data variable, as with
+staggered grids.</p></li>
+<li><p>A term has a unit that is not a common unit of pressure or length, or
+none of the terms has a unit.</p></li>
+<li><p>The coordinate values are not monotonic.</p></li>
+<li><p>The heights are relative to an ellipsoid.</p></li>
+<li><p>A Zarr array with the name of the term but a different shape exists.</p></li>
+</ul><p></p>
+</div><p></p><div class="section">
+<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
+<p>An instance of <a href="https://rdrr.io/pkg/geozarr/man/CoordinateSystemAxis.html" class="external-link">geozarr::CoordinateSystemAxis</a>.</p>
+</div>
+
+</div>
+
+<p></p><hr><a id="method-CFAxisVertical-parametric_definition"></a><div class="section">
+<h3 id="cfaxisvertical-parametric-definition-"><code>CFAxisVertical$parametric_definition()</code><a class="anchor" aria-label="anchor" href="#cfaxisvertical-parametric-definition-"></a></h3>
+<p>Compile the definition of this parametric axis for export to
+Zarr with the <code>cs</code> convention, without writing anything. Used
+internally. See <code>geozarr_axis()</code> for the conditions under which there is
+no definition; these signal a condition of class
+"ncdfCF_not_parametric".</p><div class="section">
+<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFAxisVertical</span><span class="op">$</span><span class="fu">parametric_definition</span><span class="op">(</span><span class="va">var</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-9">Arguments<a class="anchor" aria-label="anchor" href="#arguments-9"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>var</code></dt>
+<dd><p>The <a href="CFVariable.html">CFVariable</a> that is being written.</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<p>A <code>list</code> with elements:</p><ul><li><p>"formula", "unit" and "id": the name of the formula, the unit of the
+dimensional terms and the vertical CRS, <code>NULL</code> for pressures.</p></li>
+<li><p>"coordinates": a <code>list</code> with the "values", "bounds", "unit",
+"direction" and "attributes" of the coordinates. There are no "values"
+if the formula does not use them.</p></li>
+<li><p>"terms": a named <code>list</code> by term. Each element is a <code>list</code> with either
+a "value", or with the "obj" that has the data, its "name", "dims" and
+"shape", and the "scale" to convert it to the unit of the definition.</p></li>
+<li><p>"boundaries": a named <code>list</code> by varying term, each a <code>list</code> with the
+<a href="CFBounds.html">CFBounds</a> "obj" and the "values" in the unit and order of the
+definition.</p></li>
+</ul><p></p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-CFAxisVertical-geozarr_coordinates"></a><div class="section">
 <h3 id="cfaxisvertical-geozarr-coordinates-"><code>CFAxisVertical$geozarr_coordinates()</code><a class="anchor" aria-label="anchor" href="#cfaxisvertical-geozarr-coordinates-"></a></h3>
 <p>Create the GeoZarr coordinates for this vertical axis. If the
 coordinate values are not regular and longer than a set minimum, write
 the coordinates to the group as a new Zarr array if it does not yet
 exist. This will also include boundary values.</p><div class="section">
-<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">CFAxisVertical</span><span class="op">$</span><span class="fu">geozarr_coordinates</span><span class="op">(</span><span class="va">grp</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
+<h4 id="arguments-10">Arguments<a class="anchor" aria-label="anchor" href="#arguments-10"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>grp</code></dt>
 <dd><p>An instance of <code>zarr_group</code> where the coordinates will be
 located in the Zarr store. The coordinates will be written to a new
@@ -476,7 +568,7 @@ long.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
+<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
 <p>An instance of <a href="https://rdrr.io/pkg/geozarr/man/Coordinates.html" class="external-link">geozarr::Coordinates</a> or a descendant class.</p>
 </div>
 

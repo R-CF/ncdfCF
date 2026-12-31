@@ -62,6 +62,13 @@ associated data variable. If not, the instance will report <code>0</code> as its
 data.</p></dd>
 
 
+    <dt><code>in_definition</code></dt>
+<dd><p>Logical flag that indicates if the term was written
+to a Zarr store as part of the parametric definition of a vertical
+axis. If not, the term is written like any data variable. Used
+internally.</p></dd>
+
+
     <dt><code>values</code></dt>
 <dd><p>(read-only) The values of the parametric term. Depending on
 the definition of the term, this could be a large array or a simple
@@ -111,7 +118,7 @@ Metadata Conventions.</p></dd>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="terra"><a href="CFVariable.html#method-terra"><code>CFVariable$terra()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="time"><a href="CFVariable.html#method-time"><code>CFVariable$time()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="write"><a href="CFVariable.html#method-write"><code>CFVariable$write()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="write_geozarr"><a href="CFVariable.html#method-write_geozarr"><code>CFVariable$write_geozarr()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="write_zarr"><a href="CFVariable.html#method-write_zarr"><code>CFVariable$write_zarr()</code></a></span></li>
 </ul></details></p><hr><a id="method-CFVerticalParametricTerm-initialize"></a><div class="section">
 <h3 id="cfverticalparametricterm-new-"><code>CFVerticalParametricTerm$new()</code><a class="anchor" aria-label="anchor" href="#cfverticalparametricterm-new-"></a></h3>
 <p>Create an instance of this class.</p><div class="section">

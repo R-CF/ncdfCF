@@ -71,12 +71,13 @@ aggregate_geozarr(
   Optional. Character string with the path of a group, relative to
   `location`, where the arrays with external coordinates are stored:
   coordinate values and boundaries that are not regular and too long to
-  be stored in the array metadata, label sets and the arrays of an
-  auxiliary longitude-latitude grid. The group is created if it does not
-  exist. If omitted or `NULL` (the default), these arrays are stored in
-  `location`, next to the new array. The path may go up the hierarchy
-  with `..`, e.g. `"../shared"` for a group next to `location`, but not
-  beyond the root group of the Zarr store, which is an error.
+  be stored in the array metadata, label sets, parametric formula terms
+  and the arrays of an auxiliary longitude-latitude grid. The group is
+  created if it does not exist. If omitted or `NULL` (the default),
+  these arrays are stored in `location`, next to the new array. The path
+  may go up the hierarchy with `..`, e.g. `"../shared"` for a group next
+  to `location`, but not beyond the root group of the Zarr store, which
+  is an error.
 
 - verbose:
 
@@ -128,7 +129,12 @@ The following conditions throw an error:
 - label sets of an axis that is not in `along` differ among the data
   variables, or labels for the same coordinate differ;
 
-- One or more of the data variables has parametric vertical coordinates.
+- a parametric vertical axis is named in `along`;
+
+- the definition of a parametric vertical axis differs among the data
+  variables: a different formula, unit or vertical CRS, or different
+  values for a formula term that does not vary along the axes in
+  `along`.
 
 Attributes of the axes are set on the coordinates of the axes, leaving
 out those that are structural in GeoZarr, such as `axis`, `bounds` and
@@ -157,8 +163,15 @@ identical in all data variables. If the axes of the grid have no
 orientation, as is common for curvilinear grids, the first is taken to
 be the `X` axis and the second the `Y` axis.
 
-Limitations: parametric vertical coordinates (CF formula terms) are not
-supported.
+Parametric vertical coordinates are set on the array with their
+definition, see
+[CFAxisVertical](https://r-cf.github.io/ncdfCF/reference/CFAxisVertical.md).
+Formula terms that vary along the axes in `along`, such as the surface
+pressure over time, are aggregated like the data. When an axis of
+`along` becomes a new dimension of the array, terms that differ among
+the data variables get that dimension as well. If the definition cannot
+be written for any of the data variables, the axis has its plain
+coordinate values and a warning is issued.
 
 ## Examples
 

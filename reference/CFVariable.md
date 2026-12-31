@@ -122,7 +122,7 @@ grid mapping parameters, etc.
 
 - [`CFVariable$write()`](#method-CFVariable-write)
 
-- [`CFVariable$write_geozarr()`](#method-CFVariable-write_geozarr)
+- [`CFVariable$write_zarr()`](#method-CFVariable-write_zarr)
 
 - [`CFVariable$save()`](#method-CFVariable-save)
 
@@ -841,16 +841,19 @@ Self, invisibly.
 
 ------------------------------------------------------------------------
 
-### `CFVariable$write_geozarr()`
+### `CFVariable$write_zarr()`
 
 Write the data variable to a Zarr group, including its attributes and
-other assorted objects. Axes, auxiliary coordinates and boundary values
-that are regular or short are written inline in the attributes of the
-array, irregular ones have already been stored externally.
+other assorted objects. The data variable is written as a GeoZarr array,
+using the `cs` or `spatial` convention. The exception is a scalar, which
+has no axes: it is written as a plain Zarr array of length 1. Axes,
+auxiliary coordinates and boundary values that are regular or short are
+written inline in the attributes of the array, irregular ones have
+already been stored externally.
 
 #### Usage
 
-    CFVariable$write_geozarr(grp, external = "..", geolocation = "..")
+    CFVariable$write_zarr(grp, external = "..", geolocation = "..")
 
 #### Arguments
 
@@ -868,6 +871,13 @@ array, irregular ones have already been stored externally.
   is `".."`, i.e. objects will be stored in the same group as this
   array. Any locations that do not exist will be created in the Zarr
   store.
+
+#### Details
+
+The terms of a parametric vertical axis are written to the `external`
+group. If the axis cannot be exported with its parametric definition a
+warning is given with the reason, see `CFAxisVertical$geozarr_axis()`.
+The data variable is still written, with the plain coordinate values.
 
 #### Returns
 

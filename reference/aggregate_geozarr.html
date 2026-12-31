@@ -132,8 +132,8 @@ weight in the chunking.</p></dd>
 <dd><p>Optional. Character string with the path of a
 group, relative to <code>location</code>, where the arrays with external coordinates
 are stored: coordinate values and boundaries that are not regular and too
-long to be stored in the array metadata, label sets and the arrays of an
-auxiliary longitude-latitude grid. The group is created if it does not
+long to be stored in the array metadata, label sets, parametric formula
+terms and the arrays of an auxiliary longitude-latitude grid. The group is created if it does not
 exist. If omitted or <code>NULL</code> (the default), these arrays are stored in
 <code>location</code>, next to the new array. The path may go up the hierarchy with
 <code>..</code>, e.g. <code>"../shared"</code> for a group next to <code>location</code>, but not beyond the
@@ -176,7 +176,10 @@ CRS;</p></li>
 grids differ, or, with such a grid, the <code>X</code> or <code>Y</code> axes are in <code>along</code>;</p></li>
 <li><p>label sets of an axis that is not in <code>along</code> differ among the data
 variables, or labels for the same coordinate differ;</p></li>
-<li><p>One or more of the data variables has parametric vertical coordinates.</p></li>
+<li><p>a parametric vertical axis is named in <code>along</code>;</p></li>
+<li><p>the definition of a parametric vertical axis differs among the data
+variables: a different formula, unit or vertical CRS, or different values
+for a formula term that does not vary along the axes in <code>along</code>.</p></li>
 </ul><p>Attributes of the axes are set on the coordinates of the axes, leaving out
 those that are structural in GeoZarr, such as <code>axis</code>, <code>bounds</code> and <code>units</code>.
 Global attributes, those of the group of the data variables, are set on the
@@ -200,8 +203,13 @@ array and it is defined over the <code>X</code> and <code>Y</code> axes, so thes
 data variables. If the axes of the grid have no orientation, as is common for
 curvilinear grids, the first is taken to be the <code>X</code> axis and the second the
 <code>Y</code> axis.</p>
-<p>Limitations: parametric vertical coordinates (CF formula terms) are not
-supported.</p>
+<p>Parametric vertical coordinates are set on the array with their definition,
+see <a href="CFAxisVertical.html">CFAxisVertical</a>. Formula terms that vary along the axes in <code>along</code>, such
+as the surface pressure over time, are aggregated like the data. When an axis
+of <code>along</code> becomes a new dimension of the array, terms that differ among the
+data variables get that dimension as well. If the definition cannot be
+written for any of the data variables, the axis has its plain coordinate
+values and a warning is issued.</p>
     </div>
 
     <div class="section level2">

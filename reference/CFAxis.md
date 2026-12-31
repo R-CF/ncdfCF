@@ -619,7 +619,7 @@ auxiliary coordinates. This includes boundary values.
 
 #### Usage
 
-    CFAxis$geozarr_axis(grp)
+    CFAxis$geozarr_axis(grp, external = "..", var = NULL)
 
 #### Arguments
 
@@ -628,6 +628,11 @@ auxiliary coordinates. This includes boundary values.
   An instance of `zarr_group` where the axis will be located in the Zarr
   store. The axis will be written to a new Zarr array with the name of
   the axis if it is irregular and long.
+
+- `external, var`:
+
+  Only used by parametric vertical axes, see
+  [CFAxisVertical](https://r-cf.github.io/ncdfCF/reference/CFAxisVertical.md).
 
 #### Returns
 

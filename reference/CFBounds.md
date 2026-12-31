@@ -56,7 +56,7 @@ element).
 
 - [`CFBounds$write()`](#method-CFBounds-write)
 
-- [`CFBounds$write_geozarr()`](#method-CFBounds-write_geozarr)
+- [`CFBounds$write_zarr()`](#method-CFBounds-write_zarr)
 
 Inherited methods
 
@@ -298,14 +298,14 @@ automatically.
 
 ------------------------------------------------------------------------
 
-### `CFBounds$write_geozarr()`
+### `CFBounds$write_zarr()`
 
 Write the boundary values to a new Zarr array in a Zarr group, unless a
 node with the indicated name already exists in the group.
 
 #### Usage
 
-    CFBounds$write_geozarr(grp, name, dims, unit = NULL)
+    CFBounds$write_zarr(grp, name, dims, unit = NULL)
 
 #### Arguments
 

@@ -305,11 +305,13 @@ support all CF constructs. The CF constructs supported by
 <ul>
 <li>All coordinate system constructs are exported to
 <code>geozarr</code>, including auxiliary lat-long grids, scalar axes
-and auxiliary coordinates. Support for parametric vertical coordinates
-will be added in the near future. For regularly-spaced coordinates no
-separate Zarr arrays (like coordinate variables in netCDF) are created -
-the values are compressed and stored inline with the attributes of the
-Zarr array constructed for the referring data variable.</li>
+and auxiliary coordinates. Parametric vertical coordinates are exported
+with their formula and terms by the <code>CFDataset$zarr()</code> method
+and by <code><a href="../reference/aggregate_geozarr.html">aggregate_geozarr()</a></code>. For regularly-spaced
+coordinates no separate Zarr arrays (like coordinate variables in
+netCDF) are created - the values are compressed and stored inline with
+the attributes of the Zarr array constructed for the referring data
+variable.</li>
 <li>All attributes are exported, including global attributes and group
 attributes. Attributes that contain structural information for netCDF
 encoding, like “coordinates” or scale/offset, are not copied because
@@ -340,8 +342,8 @@ meaning of the <code>_FillValue</code> attribute in the
 <code>netcdf</code> library, but CF attached a different semantic
 meaning to it). When data are copied from CF variables to GeoZarr
 arrays, for instance with <code><a href="../reference/copy_to_geozarr.html">copy_to_geozarr()</a></code> or
-<code>CFVariable$write_geozarr()</code>, the CF attributes for missing
-data are translated into a small, unambiguous encoding. This section
+<code>CFVariable$write_zarr()</code>, the CF attributes for missing data
+are translated into a small, unambiguous encoding. This section
 describes that translation.</p>
 <div class="section level4">
 <h4 id="principle">Principle<a class="anchor" aria-label="anchor" href="#principle"></a>
