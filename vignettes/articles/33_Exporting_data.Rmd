@@ -148,7 +148,7 @@ Done.
 
 The `zarr` and `geozarr` packages do not fully support all CF constructs. The CF constructs supported by `ncdfCF` can all be exported successfully to `geozarr`, with some caveats.
 
-- All coordinate system constructs are exported to `geozarr`, including auxiliary lat-long grids, scalar axes and auxiliary coordinates. Support for parametric vertical coordinates will be added in the near future. For regularly-spaced coordinates no separate Zarr arrays (like coordinate variables in netCDF) are created - the values are compressed and stored inline with the attributes of the Zarr array constructed for the referring data variable.
+- All coordinate system constructs are exported to `geozarr`, including auxiliary lat-long grids, scalar axes and auxiliary coordinates. Parametric vertical coordinates are exported with their formula and terms by the `CFDataset$zarr()` method and by `aggregate_geozarr()`. For regularly-spaced coordinates no separate Zarr arrays (like coordinate variables in netCDF) are created - the values are compressed and stored inline with the attributes of the Zarr array constructed for the referring data variable.
 - All attributes are exported, including global attributes and group attributes. Attributes that contain structural information for netCDF encoding, like "coordinates" or scale/offset, are not copied because they are meaningless in the context of a Zarr array. Attributes that denote valid data are handled separately - see next section. The "history" attribute is converted to a JSON array.
 - Referenced objects, like ancillary variables and external variables (when data is linked), must be exported separately. `geozarr` currently has no mechanism to establish the linkages between objects, but the CF attributes establishing these linkages are copied over.
 
@@ -156,7 +156,7 @@ Discrete sampling geometries are not exported with GeoZarr conventions. Instead,
 
 ### Handling missing data
 
-CF-encoded netCDF files describe missing data with a handful of overlapping attributes: `_FillValue`, `missing_value`, `valid_min`, `valid_max` and `valid_range`. Zarr has a single, narrowly defined concept: the `fill_value` of an array indicates that data has never been written (which is identical to the meaning of the `_FillValue` attribute in the `netcdf` library, but CF attached a different semantic meaning to it). When data are copied from CF variables to GeoZarr arrays, for instance with `copy_to_geozarr()` or `CFVariable$write_geozarr()`, the CF attributes for missing data are translated into a small, unambiguous encoding. This section describes that translation.
+CF-encoded netCDF files describe missing data with a handful of overlapping attributes: `_FillValue`, `missing_value`, `valid_min`, `valid_max` and `valid_range`. Zarr has a single, narrowly defined concept: the `fill_value` of an array indicates that data has never been written (which is identical to the meaning of the `_FillValue` attribute in the `netcdf` library, but CF attached a different semantic meaning to it). When data are copied from CF variables to GeoZarr arrays, for instance with `copy_to_geozarr()` or `CFVariable$write_zarr()`, the CF attributes for missing data are translated into a small, unambiguous encoding. This section describes that translation.
 
 #### Principle
 

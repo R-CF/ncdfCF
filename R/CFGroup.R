@@ -437,7 +437,7 @@ CFGroup <- R6::R6Class("CFGroup",
     #'   in the current group. Any locations that do not exist will be created
     #'   in the Zarr store.
     #' @return Self, invisibly.
-    write_geozarr = function(grp, external = "", geolocation = "") {
+    write_zarr = function(grp, external = "", geolocation = "") {
       # Attributes
       atts <- self$attributes_as_list()
       meta <- grp$metadata
@@ -452,15 +452,21 @@ CFGroup <- R6::R6Class("CFGroup",
 
       # Write the data variables in the group - this will also write axes,
       # auxiliary coordinates and bounds
-      lapply(private$.vars, function(obj) obj$write_geozarr(grp, external, geolocation))
+      is_term <- vapply(private$.vars, inherits, logical(1L), "CFVerticalParametricTerm")
+      lapply(private$.vars[!is_term], function(obj) obj$write_zarr(grp, external, geolocation))
 
       # Recurse over groups - Zarr groups probably do not exist yet
       lapply(private$.subgroups, function(g) {
         new_grp <- try(grp$add_group(g$name), silent = TRUE)
         if (inherits(new_grp, "try-error"))
           new_grp <- grp$children[[g$name]]
-        g$write_geozarr(new_grp, external, geolocation)
+        g$write_zarr(new_grp, external, geolocation)
       })
+
+      # Formula terms of parametric vertical axes are written with the data
+      # variables that use them. The others are data variables themselves.
+      lapply(private$.vars[is_term], function(obj)
+        if (!obj$in_definition) obj$write_zarr(grp, external, geolocation))
 
       invisible(self)
     }

@@ -439,7 +439,7 @@ CFDataset <- R6::R6Class("CFDataset",
 
       if (is.null(self$collection))
         # Write the root group of this data set, iterate over contained objects
-        self$root$write_geozarr(anchor_group, external, geolocation)
+        self$root$write_zarr(anchor_group, external, geolocation)
       else {
         # Global attributes on the anchor group, the table in a group below it
         atts <- self$root$attributes_as_list("zarr_conventions")

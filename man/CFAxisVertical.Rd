@@ -59,6 +59,8 @@ will access the standard names table.}
     \item \href{#method-CFAxisVertical-subset}{\code{CFAxisVertical$subset()}}
     \item \href{#method-CFAxisVertical-subset_parametric_terms}{\code{CFAxisVertical$subset_parametric_terms()}}
     \item \href{#method-CFAxisVertical-geozarr_attributes}{\code{CFAxisVertical$geozarr_attributes()}}
+    \item \href{#method-CFAxisVertical-geozarr_axis}{\code{CFAxisVertical$geozarr_axis()}}
+    \item \href{#method-CFAxisVertical-parametric_definition}{\code{CFAxisVertical$parametric_definition()}}
     \item \href{#method-CFAxisVertical-geozarr_coordinates}{\code{CFAxisVertical$geozarr_coordinates()}}
   }
 }
@@ -79,7 +81,6 @@ will access the standard names table.}
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="can_append"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-can_append'><code>CFAxis$can_append()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="configure_terms"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-configure_terms'><code>CFAxis$configure_terms()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="copy_terms"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-copy_terms'><code>CFAxis$copy_terms()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="geozarr_axis"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-geozarr_axis'><code>CFAxis$geozarr_axis()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="peek"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-peek'><code>CFAxis$peek()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="shard"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-shard'><code>CFAxis$shard()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFAxis" data-id="write"><a href='../../ncdfCF/html/CFAxis.html#method-CFAxis-write'><code>CFAxis$write()</code></a></span></li>
@@ -389,6 +390,107 @@ managed by the GeoZarr convention are left out.
   }
   \subsection{Returns}{
     A named \code{list} of attributes.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-CFAxisVertical-geozarr_axis"></a>}}
+\if{latex}{\out{\hypertarget{method-CFAxisVertical-geozarr_axis}{}}}
+\subsection{\code{CFAxisVertical$geozarr_axis()}}{
+  Create the GeoZarr coordinate system axis for this axis,
+inclusive of auxiliary coordinates, boundary values and the parametric
+definition.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CFAxisVertical$geozarr_axis(grp, external = "..", var = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{grp}}{An instance of \code{zarr_group} where the axis will be located in
+the Zarr store, as well as the terms of a parametric axis.}
+      \item{\code{external}}{Character string. The path to \code{grp}, relative to the Zarr
+array of the data variable.}
+      \item{\code{var}}{The \link{CFVariable} that is being written. If \code{NULL} (default) or
+a formula term, the parametric definition is not included.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Details}{
+    A parametric axis is written according to the \code{cs} convention:
+\itemize{
+\item Terms that are a single value, or that are short and vary along this
+axis only, are included in the definition. Other terms are written to
+Zarr arrays in \code{grp}, with the name of the netCDF variable. A term that
+is not on file has a value of 0.
+\item All pressures or lengths have the same unit, that of the largest
+term. Terms without a "units" attribute are taken to have that unit.
+\item The boundary values of terms are taken from the "formula_terms"
+attribute of the boundary variable of this axis, or from the "bounds"
+attribute of the term. If any term that varies along this axis does not
+have them, no boundary values are written.
+\item The datum of computed heights is taken from the standard names of the
+terms and the grid mapping of the data variable.
+}
+
+A warning is given and the axis is written with its plain coordinate
+values, without parametric definition, when:
+\itemize{
+\item The formula is not supported by the \code{cs} convention, such as
+"ocean_double_sigma_coordinate".
+\item There is no data for term "p0", "ps", "depth" or "ztop", or for the
+term that is held by the coordinates.
+\item A term does not have the axes of the data variable, as with
+staggered grids.
+\item A term has a unit that is not a common unit of pressure or length, or
+none of the terms has a unit.
+\item The coordinate values are not monotonic.
+\item The heights are relative to an ellipsoid.
+\item A Zarr array with the name of the term but a different shape exists.
+}
+  }
+  \subsection{Returns}{
+    An instance of \link[geozarr:CoordinateSystemAxis]{geozarr::CoordinateSystemAxis}.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-CFAxisVertical-parametric_definition"></a>}}
+\if{latex}{\out{\hypertarget{method-CFAxisVertical-parametric_definition}{}}}
+\subsection{\code{CFAxisVertical$parametric_definition()}}{
+  Compile the definition of this parametric axis for export to
+Zarr with the \code{cs} convention, without writing anything. Used
+internally. See \code{geozarr_axis()} for the conditions under which there is
+no definition; these signal a condition of class
+"ncdfCF_not_parametric".
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CFAxisVertical$parametric_definition(var)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{var}}{The \link{CFVariable} that is being written.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A \code{list} with elements:
+\itemize{
+\item "formula", "unit" and "id": the name of the formula, the unit of the
+dimensional terms and the vertical CRS, \code{NULL} for pressures.
+\item "coordinates": a \code{list} with the "values", "bounds", "unit",
+"direction" and "attributes" of the coordinates. There are no "values"
+if the formula does not use them.
+\item "terms": a named \code{list} by term. Each element is a \code{list} with either
+a "value", or with the "obj" that has the data, its "name", "dims" and
+"shape", and the "scale" to convert it to the unit of the definition.
+\item "boundaries": a named \code{list} by varying term, each a \code{list} with the
+\link{CFBounds} "obj" and the "values" in the unit and order of the
+definition.
+}
   }
 }
 

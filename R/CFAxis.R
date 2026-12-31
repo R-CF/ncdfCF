@@ -418,9 +418,10 @@ CFAxis <- R6::R6Class("CFAxis",
     #' @param grp An instance of `zarr_group` where the axis will be located in
     #'   the Zarr store. The axis will be written to a new Zarr array with the
     #'   name of the axis if it is irregular and long.
+    #' @param external,var Only used by parametric vertical axes, see
+    #'   [CFAxisVertical].
     #' @return An instance of [geozarr::CoordinateSystemAxis].
-    geozarr_axis = function(grp) {
-      # parametric vertical, discrete?
+    geozarr_axis = function(grp, external = "..", var = NULL) {
       all_crds <- lapply(c(self, private$.aux), function(crd) {
         crd$geozarr_coordinates(grp)
       })
@@ -473,7 +474,7 @@ CFAxis <- R6::R6Class("CFAxis",
           bnds <- c(bnds[1L,1L] - vals[1L], bnds[2L,1L] - vals[1L])
         else
           # Irregular, write array to the Zarr group
-          private$.bounds$write_geozarr(grp, paste0(self$name, "_bounds"), self$name)
+          private$.bounds$write_zarr(grp, paste0(self$name, "_bounds"), self$name)
       }
 
       # Attributes that are structural are managed by the convention used so

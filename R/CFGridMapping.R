@@ -666,7 +666,10 @@ CFGridMapping <- R6::R6Class("CFGridMapping",
       length <- private$uom(axis_info$LENGTHUNIT)
 
       # Is there a vertical axis?
-      if (is.na(vdatum <- self$attribute("geoid_name")))
+      # The coordinates of a parametric axis are not relative to a datum
+      if (isTRUE(axis_info$VERTINFO$parametric))
+        vdatum <- ''
+      else if (is.na(vdatum <- self$attribute("geoid_name")))
         if (is.na(vdatum <- self$attribute("geopotential_datum_name")))
           vdatum <- ''
 
@@ -764,8 +767,9 @@ CFGridMapping <- R6::R6Class("CFGridMapping",
   vert <- if (length(ndx)) {
     z <- obj$axes[[ndx]]
     if (inherits(z, "CFAxis"))
-      list(VERTINFO = list(standard_name = z$attribute("standard_name"), positive = z$attribute("positive"),
-                           units = z$attribute("units")))
+      list(VERTINFO = c(list(standard_name = z$attribute("standard_name"), positive = z$attribute("positive"),
+                             units = z$attribute("units")),
+                        if (z$is_parametric) list(parametric = TRUE)))
     else list()
   } else list()
   c(horz, vert)

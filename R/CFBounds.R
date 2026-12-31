@@ -229,7 +229,7 @@ CFBounds <- R6::R6Class("CFBounds",
     #'   unit and time definition are fields of the coordinates in the `cs`
     #'   convention. The CF attributes "units" and "calendar" are never written.
     #' @return Self, invisibly.
-    write_geozarr = function(grp, name, dims, unit = NULL) {
+    write_zarr = function(grp, name, dims, unit = NULL) {
       vtx <- if (self$vertices == 2L) "bnds" else "vertices"
       atts <- self$attributes_as_list(delete = c("units", "calendar"))
       atts$unit <- unit

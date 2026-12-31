@@ -81,7 +81,7 @@ description of the variable as a WKT2 string.}
     \item \href{#method-CFVariable-terra}{\code{CFVariable$terra()}}
     \item \href{#method-CFVariable-data.table}{\code{CFVariable$data.table()}}
     \item \href{#method-CFVariable-write}{\code{CFVariable$write()}}
-    \item \href{#method-CFVariable-write_geozarr}{\code{CFVariable$write_geozarr()}}
+    \item \href{#method-CFVariable-write_zarr}{\code{CFVariable$write_zarr()}}
     \item \href{#method-CFVariable-save}{\code{CFVariable$save()}}
   }
 }
@@ -768,17 +768,20 @@ file will be used.}
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-CFVariable-write_geozarr"></a>}}
-\if{latex}{\out{\hypertarget{method-CFVariable-write_geozarr}{}}}
-\subsection{\code{CFVariable$write_geozarr()}}{
+\if{html}{\out{<a id="method-CFVariable-write_zarr"></a>}}
+\if{latex}{\out{\hypertarget{method-CFVariable-write_zarr}{}}}
+\subsection{\code{CFVariable$write_zarr()}}{
   Write the data variable to a Zarr group, including its
-attributes and other assorted objects. Axes, auxiliary coordinates and
+attributes and other assorted objects. The data variable is written as a
+GeoZarr array, using the \code{cs} or \code{spatial} convention. The exception is
+a scalar, which has no axes: it is written as a plain Zarr array of
+length 1. Axes, auxiliary coordinates and
 boundary values that are regular or short are written inline in the
 attributes of the array, irregular ones have already been stored
 externally.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFVariable$write_geozarr(grp, external = "..", geolocation = "..")}
+    \preformatted{CFVariable$write_zarr(grp, external = "..", geolocation = "..")}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -795,6 +798,13 @@ in the same group as this array. Any locations that do not exist will
 be created in the Zarr store.}
     }
     \if{html}{\out{</div>}}
+  }
+  \subsection{Details}{
+    The terms of a parametric vertical axis are written to the
+\code{external} group. If the axis cannot be exported with its parametric
+definition a warning is given with the reason, see
+\code{CFAxisVertical$geozarr_axis()}. The data variable is still written,
+with the plain coordinate values.
   }
   \subsection{Returns}{
     Self, invisibly.

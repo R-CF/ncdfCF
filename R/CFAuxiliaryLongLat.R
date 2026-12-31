@@ -328,7 +328,7 @@ CFAuxiliaryLongLat <- R6::R6Class("CFAuxiliaryLongLat",
     #'   for dimensions without a coordinate variable.
     #' @return An instance of `geozarr::zarr_convention_geolocation` with the
     #'   references to the arrays, to be set on a `geozarr::CoordinateSystem`.
-    write_geozarr = function(grp, from = grp, dims = NULL) {
+    write_zarr = function(grp, from = grp, dims = NULL) {
       lon <- private$.varLong
       lat <- private$.varLat
       if (is.null(dims))
@@ -346,8 +346,8 @@ CFAuxiliaryLongLat <- R6::R6Class("CFAuxiliaryLongLat",
       bt <- private$.boundsLat
       has_bnds <- !is.null(bl) && !is.null(bt)
       if (has_bnds) {
-        bl$write_geozarr(grp, bl$name, dims, unit = "degree")
-        bt$write_geozarr(grp, bt$name, dims, unit = "degree")
+        bl$write_zarr(grp, bl$name, dims, unit = "degree")
+        bt$write_zarr(grp, bt$name, dims, unit = "degree")
       }
 
       # References relative to the data array: ".." is its group `from`

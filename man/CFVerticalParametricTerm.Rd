@@ -18,6 +18,11 @@ axis.
 associated data variable. If not, the instance will report \code{0} as its
 data.}
 
+    \item{\code{in_definition}}{Logical flag that indicates if the term was written
+to a Zarr store as part of the parametric definition of a vertical
+axis. If not, the term is written like any data variable. Used
+internally.}
+
     \item{\code{values}}{(read-only) The values of the parametric term. Depending on
 the definition of the term, this could be a large array or a simple
 scalar. Specifically, if the term is defined but no data is included in
@@ -67,7 +72,7 @@ Metadata Conventions.}
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="terra"><a href='../../ncdfCF/html/CFVariable.html#method-CFVariable-terra'><code>CFVariable$terra()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="time"><a href='../../ncdfCF/html/CFVariable.html#method-CFVariable-time'><code>CFVariable$time()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="write"><a href='../../ncdfCF/html/CFVariable.html#method-CFVariable-write'><code>CFVariable$write()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="write_geozarr"><a href='../../ncdfCF/html/CFVariable.html#method-CFVariable-write_geozarr'><code>CFVariable$write_geozarr()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ncdfCF" data-topic="CFVariable" data-id="write_zarr"><a href='../../ncdfCF/html/CFVariable.html#method-CFVariable-write_zarr'><code>CFVariable$write_zarr()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}

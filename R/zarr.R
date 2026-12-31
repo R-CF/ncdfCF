@@ -87,7 +87,8 @@ netcdf_to_zarr_data_type <- c("NC_BYTE" = "int8", "NC_UBYTE" = "uint8",
 # with that name already exists in the group (shared arrays are written once).
 # The data type and fill value are taken from the netCDF resource that `obj`
 # is linked to, if any, otherwise from the storage mode of `vals`. `dims` gives
-# the dimension names, in the order of `dim(vals)`.
+# the dimension names, in the order of `dim(vals)`, or `NULL` for a scalar, which
+# is written as an array of length 1.
 #' @noRd
 .write_zarr_array <- function(grp, name, obj, vals, dims, atts = list()) {
   if (!is.null(grp$children[[name]])) return(invisible(NULL))
@@ -113,7 +114,8 @@ netcdf_to_zarr_data_type <- c("NC_BYTE" = "int8", "NC_UBYTE" = "uint8",
   vals <- .fill_missing(vals, enc$missing_value)
 
   meta <- ab$metadata()
-  meta$dimension_names <- as.list(dims)
+  if (length(dims))
+    meta$dimension_names <- as.list(dims)
   if (length(atts))
     meta$attributes <- atts
 
@@ -121,6 +123,48 @@ netcdf_to_zarr_data_type <- c("NC_BYTE" = "int8", "NC_UBYTE" = "uint8",
   if (inherits(arr, "try-error"))
     stop("Could not create Zarr array with name ", name, call. = FALSE)
   arr$write(vals)
+  arr$dirty <- TRUE
+  arr$save()
+  invisible(arr)
+}
+
+# Write formula term `obj`, a `CFVerticalParametricTerm`, to a new Zarr array
+# `name` in Zarr group `grp`, unless it was already written for another data
+# variable. `dims` gives the dimension names. The data is streamed to the array
+# and multiplied by `scale` to convert its unit. The unit is not written: it is
+# a field of the parametric definition that references the array.
+#' @noRd
+.write_zarr_term <- function(grp, name, obj, dims, scale = 1) {
+  if (!is.null(grp$children[[name]])) return(invisible(NULL))
+
+  arr <- .create_zarr_term(grp, name, obj, obj$dim(), dims, scale)
+  enc <- if (is.null(obj$NC)) list() else .cf_missing_encoding(obj$NC)
+  .write_zarr_slabs(arr, obj, arr$chunking, enc$missing_value, scale)
+  invisible(arr)
+}
+
+# Create the Zarr array for formula term `obj`, with the given shape and dimension
+# names, without writing the data. See `.write_zarr_term()`.
+#' @noRd
+.create_zarr_term <- function(grp, name, obj, shape, dims, scale) {
+  enc <- if (is.null(obj$NC)) list() else .cf_missing_encoding(obj$NC)
+  atts <- obj$attributes_as_list(delete = c("units", "bounds", "coordinates", "grid_mapping", "cell_measures",
+                                            "ancillary_variables", "actual_range", "valid_min", "valid_max"))
+  atts$missing_value <- enc$missing_value
+  atts$valid_range <- if (!is.null(enc$valid_range)) enc$valid_range * scale
+
+  ab <- zarr::array_builder$new()
+  ab$shape <- shape
+  type <- netcdf_to_zarr_data_type[[obj$data_type]]
+  ab$data_type <- if (scale != 1 && !startsWith(type, "float")) "float64" else type
+  ab$chunk_shape <- zarr::optimal_chunking(ab$shape)
+  if (prod(ab$shape) > zarr::zarr_options("min_compress"))
+    ab$add_codec("blosc", list(clevel = 6L))
+  meta <- ab$metadata()
+  meta$dimension_names <- as.list(dims)
+  if (length(atts)) meta$attributes <- atts
+
+  arr <- grp$add_array(name, meta)
   arr$dirty <- TRUE
   arr$save()
   invisible(arr)
@@ -149,10 +193,16 @@ netcdf_to_zarr_data_type <- c("NC_BYTE" = "int8", "NC_UBYTE" = "uint8",
 # `chunk` (the chunk shape of `arr`), so every chunk is written exactly once,
 # and they are grown from the first dimension up to
 # CF.options$memory_cell_limit bytes, counted at 8 bytes per value as read
-# into R. Writing a slab takes roughly two more copies of it.
+# into R. Writing a slab takes roughly two more copies of it. The data is
+# multiplied by `scale`. `offset` is the position of the data in `arr` along each
+# dimension, zero-based. With `verify` nothing is written, but an error is
+# thrown if `arr` does not have the same data.
 #' @noRd
-.write_zarr_slabs <- function(arr, obj, chunk, missing_value = NULL) {
-  shape <- obj$dim()
+.write_zarr_slabs <- function(arr, obj, chunk, missing_value = NULL, scale = 1,
+                              offset = integer(length(arr$shape)), verify = FALSE) {
+  # Any further dimensions of the array have a length of 1 in the data
+  own <- if (length(obj$axes)) seq_along(obj$dim()) else integer(0L)
+  shape <- c(if (length(own)) obj$dim(), rep(1L, length(arr$shape)))[seq_along(arr$shape)]
   max_cells <- max(prod(chunk$chunk_shape), CF.options$memory_cell_limit %/% 8)
   slab <- pmin(chunk$chunk_shape, shape)
   for (d in seq_along(shape)) {
@@ -165,10 +215,19 @@ netcdf_to_zarr_data_type <- c("NC_BYTE" = "int8", "NC_UBYTE" = "uint8",
   for (i in seq_len(nrow(starts))) {
     start <- as.integer(starts[i, ])
     count <- pmin(slab, shape - start + 1L)
-    vals <- obj$read_chunk(start, count)
+    vals <- if (length(own)) obj$read_chunk(start[own], count[own]) else obj$values
     dim(vals) <- count  # restore any dropped degenerate dimensions
+    if (scale != 1) vals <- vals * scale
     vals <- .fill_missing(vals, missing_value)
-    arr$write(vals, lapply(seq_along(start), function(d) c(start[d], start[d] + count[d] - 1L)))
+    sel <- lapply(seq_along(start), function(d) offset[d] + c(start[d], start[d] + count[d] - 1L))
+    if (!verify)
+      arr$write(vals, sel)
+    else {
+      have <- arr$read(sel)
+      dim(have) <- count
+      if (!.same_grid(have, vals))
+        stop("Zarr array '", arr$name, "' has different values", call. = FALSE)
+    }
   }
   invisible(arr)
 }

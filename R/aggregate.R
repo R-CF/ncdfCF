@@ -38,7 +38,10 @@
 #'   grids differ, or, with such a grid, the `X` or `Y` axes are in `along`;
 #' * label sets of an axis that is not in `along` differ among the data
 #'   variables, or labels for the same coordinate differ;
-#' * One or more of the data variables has parametric vertical coordinates.
+#' * a parametric vertical axis is named in `along`;
+#' * the definition of a parametric vertical axis differs among the data
+#'   variables: a different formula, unit or vertical CRS, or different values
+#'   for a formula term that does not vary along the axes in `along`.
 #'
 #' Attributes of the axes are set on the coordinates of the axes, leaving out
 #' those that are structural in GeoZarr, such as `axis`, `bounds` and `units`.
@@ -66,8 +69,13 @@
 #' curvilinear grids, the first is taken to be the `X` axis and the second the
 #' `Y` axis.
 #'
-#' Limitations: parametric vertical coordinates (CF formula terms) are not
-#' supported.
+#' Parametric vertical coordinates are set on the array with their definition,
+#' see [CFAxisVertical]. Formula terms that vary along the axes in `along`, such
+#' as the surface pressure over time, are aggregated like the data. When an axis
+#' of `along` becomes a new dimension of the array, terms that differ among the
+#' data variables get that dimension as well. If the definition cannot be
+#' written for any of the data variables, the axis has its plain coordinate
+#' values and a warning is issued.
 #'
 #' @param x Either a character vector with fully-qualified paths to netCDF
 #'   files, or a `list` of [CFVariable] instances, to aggregate.
@@ -91,8 +99,8 @@
 #' @param external_coordinates Optional. Character string with the path of a
 #'   group, relative to `location`, where the arrays with external coordinates
 #'   are stored: coordinate values and boundaries that are not regular and too
-#'   long to be stored in the array metadata, label sets and the arrays of an
-#'   auxiliary longitude-latitude grid. The group is created if it does not
+#'   long to be stored in the array metadata, label sets, parametric formula
+#'   terms and the arrays of an auxiliary longitude-latitude grid. The group is created if it does not
 #'   exist. If omitted or `NULL` (the default), these arrays are stored in
 #'   `location`, next to the new array. The path may go up the hierarchy with
 #'   `..`, e.g. `"../shared"` for a group next to `location`, but not beyond the
@@ -222,6 +230,11 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   selection <- lapply(names(axes), function(axis_name) {
     gza_crds <- axes[[axis_name]]$coordinates
     var_ax <- var_axes[[match(axis_name, var_names)]]
+
+    # A parametric axis is the same in all data variables, though its values may
+    # have been converted
+    if (!is.null(gza_crds$parametric))
+      return(c(1L, var_ax$length))
 
     # A discrete axis is ordinal: placed by position, as it is never aggregated along
     if (inherits(var_ax, "CFAxisDiscrete")) {
@@ -390,6 +403,8 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
   is_vertical <- inherits(first, "CFAxisVertical")
   if (is_discrete && extend)
     stop("Axis '", name, "' is a discrete axis and cannot be aggregated along", call. = FALSE)
+  if (extend && any(vapply(ax, function(a) a$is_parametric, logical(1L))))
+    stop("Axis '", name, "' is a parametric vertical axis and cannot be aggregated along", call. = FALSE)
 
   if (is_time) {
     defs <- lapply(ax, .axis_time_def)
@@ -470,7 +485,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
 #   Scalar axes that are not in `along` are ignored.
 # * Time axes have to agree in unit, calendar, epoch and climatology. Vertical axes have to
 #   agree in their "positive" attribute.
-# * Discrete axes cannot be aggregated along.
+# * Discrete axes and parametric vertical axes cannot be aggregated along.
 # * `chunking` is an optional named numeric vector with chunk weights for the
 #   axes.
 #
@@ -504,6 +519,121 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
     .aggregate_axis(lapply(var_axes, `[[`, nm), TRUE, weight(nm)))
   names(scalar_axes) <- scalar
   c(axes, scalar_axes)
+}
+
+# Set the definition of parametric vertical axes on the aggregated axes and write
+# the formula terms.
+#
+# Details:
+# * The definitions must be the same in all data variables, otherwise an error is
+#   thrown. If any of the data variables has no definition that can be written
+#   the axis is left with its plain coordinate values, with a warning.
+# * A term that has any of the axes in `along` is aggregated along them. If there
+#   are new dimensions, i.e. scalar axes in `along`, these are added to terms
+#   that are aggregated or that differ between the data variables. Any other
+#   term must be the same in all data variables.
+# * `axes` is the result of `.aggregate_axes()`, `external` that of
+#   `.external_group()`.
+#
+# Returns `axes`, with the coordinates of parametric axes updated.
+#' @noRd
+.aggregate_parametric <- function(vars, along, axes, location, external) {
+  var_axes <- lapply(vars, function(v) setNames(v$axes, vapply(v$axes, function(a) a$name, character(1L))))
+  external <- external %||% ".."
+  # The dimensions of the array that are not dimensions of the data variables
+  new <- names(axes)[-seq_along(vars[[1L]]$dim())]
+
+  for (name in names(axes)) {
+    ax <- lapply(var_axes, `[[`, name)
+    if (!any(vapply(ax, function(a) a$is_parametric, logical(1L)))) next
+    defs <- tryCatch(Map(function(a, v) {
+      if (!a$is_parametric) .not_parametric("it is not parametric in all data variables")
+      a$parametric_definition(v)
+    }, ax, vars), ncdfCF_not_parametric = function(cnd) {
+      warning("Vertical axis '", name, "' is written without its parametric definition: ",
+              conditionMessage(cnd), call. = FALSE)
+      NULL
+    })
+    if (is.null(defs)) next
+
+    fail <- function(...)
+      stop("The parametric definition of axis '", name, "' has ", ..., " in the data variables", call. = FALSE)
+    all_same <- function(f) {
+      x <- lapply(defs, f)
+      all(vapply(x[-1L], identical, logical(1L), x[[1L]]))
+    }
+    def <- defs[[1L]]
+    if (!all_same(function(d) list(d$formula, names(d$terms)))) fail("a different formula")
+    if (!all_same(function(d) d$unit)) fail("different units")
+    if (!all_same(function(d) d$id)) fail("a different vertical CRS")
+    if (!all_same(function(d) names(d$boundaries)) ||
+        !all(vapply(names(def$boundaries), function(nm) all(vapply(defs[-1L], function(d)
+          .same_grid(def$boundaries[[nm]]$values, d$boundaries[[nm]]$values), logical(1L))), logical(1L))))
+      fail("different boundary values")
+
+    for (nm in names(def$terms)) {
+      t <- def$terms[[nm]]
+      if (!all_same(function(d) list(d$terms[[nm]]$dims, d$terms[[nm]]$obj$data_type, d$terms[[nm]]$value)))
+        fail("a different type or shape for term '", nm, "'")
+      if (is.null(t$obj)) next
+      extended <- any(along %in% t$dims)
+      differs <- !extended && !all(vapply(defs[-1L], function(d) {
+        o <- d$terms[[nm]]
+        .same_grid(t$obj$values * t$scale, o$obj$values * o$scale)
+      }, logical(1L)))
+      if (differs && (!length(new) || identical(t$dims, name)))
+        fail("different values for term '", nm, "'")
+      if (extended || differs) {
+        t$varies <- TRUE
+        t$dims <- c(t$dims, new)
+      }
+      t$sources <- if (extended || differs) lapply(defs, function(d) d$terms[[nm]]) else list(t)
+      def$terms[[nm]] <- t
+    }
+
+    grp <- .zarr_group(location, sub("^\\.\\./?", "", external))
+    parametric <- .write_parametric(def, name, grp, external, function(t)
+      .aggregate_term(t, axes, var_axes, grp))
+    crd <- def$coordinates
+    axes[[name]][c("coordinates", "length", "boundaries")] <- NULL
+    axes[[name]] <- Filter(Negate(is.null), utils::modifyList(axes[[name]], list(
+      coordinates = crd$values, length = if (is.null(crd$values)) ax[[1L]]$length, boundaries = crd$bounds,
+      unit = crd$unit, direction = crd$direction, parametric = parametric)))
+    axes[[name]]$attributes$standard_name <- NULL
+  }
+  axes
+}
+
+# Write formula term `t`, an element of a parametric definition prepared by
+# `.aggregate_parametric()`, to Zarr group `grp`. The term is on the dimensions
+# `t$dims` of `axes`, and the data is copied from `t$sources`, one for each data
+# variable. If the array already exists, as when it is shared with another
+# aggregated array, it is verified to have the same data.
+#' @noRd
+.aggregate_term <- function(t, axes, var_axes, grp) {
+  shape <- vapply(axes[t$dims], function(a) as.integer(a$length %||% length(a$coordinates)), integer(1L), USE.NAMES = FALSE)
+  arr <- grp$children[[t$name]]
+  verify <- !is.null(arr)
+  if (!verify)
+    arr <- .create_zarr_term(grp, t$name, t$obj, shape, t$dims, t$scale)
+  else if (!inherits(arr, "zarr_array") || !identical(as.integer(arr$shape), shape) ||
+           !identical(as.character(arr$metadata$dimension_names), t$dims))
+    stop("A different Zarr array '", t$name, "' already exists", call. = FALSE)
+
+  for (i in seq_along(t$sources)) {
+    src <- t$sources[[i]]
+    offset <- vapply(t$dims, function(d) {
+      target <- axes[[d]]$coordinates
+      ax <- var_axes[[i]][[d]]
+      if (is.null(target) || !isTRUE(t$varies)) return(0L)
+      vals <- if (inherits(ax, "CFAxisTime")) ax$time$offsets else ax$values
+      if (length(vals) == length(target)) 0L
+      else if (is.character(target)) match(vals[1L], target) - 1L
+      else which.min(abs(target - vals[1L])) - 1L
+    }, integer(1L), USE.NAMES = FALSE)
+    enc <- if (is.null(src$obj$NC)) list() else .cf_missing_encoding(src$obj$NC)
+    .write_zarr_slabs(arr, src$obj, arr$chunking, enc$missing_value, src$scale, offset, verify)
+  }
 }
 
 # The CRS of a list of `CFVariable` instances, a `CFGridMapping` instance or
@@ -797,7 +927,7 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
 #   coordinates, see `.aggregate_labels()`.
 # * An auxiliary longitude-latitude grid is set as geolocation of the array, see
 #   `.aggregate_geolocation()`. The X and Y axes cannot be in `along`.
-# * Parametric vertical coordinates (CF formula terms) are not supported.
+# * Parametric vertical axes are defined by `.aggregate_parametric()`.
 # * The attributes of the data variables are set on the array, leaving out those
 #   that are structural or that are set from the data (`coords`, `grid_mapping`,
 #   `actual_range` and the valid range attributes). If the attributes differ
@@ -825,7 +955,8 @@ copy_to_geozarr <- function(var, geozarr, verbose = FALSE) {
     stop("The data variables do not all have the same data type: ", paste(types, collapse = ", "), call. = FALSE)
 
   if (!is.null(crs))
-    crs <- list(compound = list(wkt2 = crs$wkt2(.wkt2_axis_info(vars[[1L]]))))
+    crs <- list(compound = list(wkt2 = .wkt2_zarr(crs, vars[[1L]])))
+  axes <- .aggregate_parametric(vars, along, axes, location, external)
 
   if (!is.null(external))
     axes$.convention <- list(coordinate_group = external)

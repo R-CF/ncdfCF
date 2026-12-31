@@ -540,7 +540,7 @@ not provided, all associated objects will be stored in this group.}
 inclusive of auxiliary coordinates. This includes boundary values.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFAxis$geozarr_axis(grp)}
+    \preformatted{CFAxis$geozarr_axis(grp, external = "..", var = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -549,6 +549,8 @@ inclusive of auxiliary coordinates. This includes boundary values.
       \item{\code{grp}}{An instance of \code{zarr_group} where the axis will be located in
 the Zarr store. The axis will be written to a new Zarr array with the
 name of the axis if it is irregular and long.}
+      \item{\code{external, var}}{Only used by parametric vertical axes, see
+\link{CFAxisVertical}.}
     }
     \if{html}{\out{</div>}}
   }

@@ -44,8 +44,8 @@ weight in the chunking.}
 \item{external_coordinates}{Optional. Character string with the path of a
 group, relative to \code{location}, where the arrays with external coordinates
 are stored: coordinate values and boundaries that are not regular and too
-long to be stored in the array metadata, label sets and the arrays of an
-auxiliary longitude-latitude grid. The group is created if it does not
+long to be stored in the array metadata, label sets, parametric formula
+terms and the arrays of an auxiliary longitude-latitude grid. The group is created if it does not
 exist. If omitted or \code{NULL} (the default), these arrays are stored in
 \code{location}, next to the new array. The path may go up the hierarchy with
 \code{..}, e.g. \code{"../shared"} for a group next to \code{location}, but not beyond the
@@ -99,7 +99,10 @@ CRS;
 grids differ, or, with such a grid, the \code{X} or \code{Y} axes are in \code{along};
 \item label sets of an axis that is not in \code{along} differ among the data
 variables, or labels for the same coordinate differ;
-\item One or more of the data variables has parametric vertical coordinates.
+\item a parametric vertical axis is named in \code{along};
+\item the definition of a parametric vertical axis differs among the data
+variables: a different formula, unit or vertical CRS, or different values
+for a formula term that does not vary along the axes in \code{along}.
 }
 
 Attributes of the axes are set on the coordinates of the axes, leaving out
@@ -128,8 +131,13 @@ data variables. If the axes of the grid have no orientation, as is common for
 curvilinear grids, the first is taken to be the \code{X} axis and the second the
 \code{Y} axis.
 
-Limitations: parametric vertical coordinates (CF formula terms) are not
-supported.
+Parametric vertical coordinates are set on the array with their definition,
+see \link{CFAxisVertical}. Formula terms that vary along the axes in \code{along}, such
+as the surface pressure over time, are aggregated like the data. When an axis
+of \code{along} becomes a new dimension of the array, terms that differ among the
+data variables get that dimension as well. If the definition cannot be
+written for any of the data variables, the axis has its plain coordinate
+values and a warning is issued.
 }
 \examples{
 \dontrun{

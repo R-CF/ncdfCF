@@ -2,9 +2,88 @@
 Z_parametric_standard_names <-
   c("atmosphere_ln_pressure_coordinate",
     "atmosphere_sigma_coordinate", "atmosphere_hybrid_sigma_pressure_coordinate",
+    "atmosphere_hybrid_sigma_ln_pressure_coordinate",
     "atmosphere_hybrid_height_coordinate", "atmosphere_sleve_coordinate",
     "ocean_sigma_coordinate", "ocean_s_coordinate", "ocean_s_coordinate_g1",
     "ocean_s_coordinate_g2", "ocean_sigma_z_coordinate", "ocean_double_sigma_coordinate")
+
+# Parametric formulas in the `cs` convention, for export to Zarr. For each formula:
+# * coordinate: name of the CF term that the coordinate values hold. Formulas
+#   without this element have special treatment.
+# * direction: direction of increasing coordinate values.
+# * terms: the other terms with their unit family: "P" pressure, "L" length or
+#   "1" dimensionless.
+# * varying: names of the terms that vary along the axis.
+# The coordinates of "atmosphere_hybrid_height_coordinate" and
+# "ocean_sigma_z_coordinate" are a length, all others are dimensionless.
+.parametric_formulas <- list(
+  atmosphere_ln_pressure_coordinate =
+    list(coordinate = "lev", direction = "UP", terms = c(p0 = "P")),
+  atmosphere_sigma_coordinate =
+    list(coordinate = "sigma", direction = "DOWN", terms = c(ps = "P", ptop = "P")),
+  atmosphere_hybrid_sigma_pressure_coordinate =
+    list(terms = c(a = "1", b = "1", p0 = "P", ps = "P"), varying = c("a", "b")),
+  atmosphere_hybrid_sigma_ln_pressure_coordinate =
+    list(coordinate = "eta", direction = "DOWN", terms = c(b = "1", p0 = "P", ps = "P"), varying = "b"),
+  atmosphere_hybrid_height_coordinate =
+    list(coordinate = "a", direction = "UP", terms = c(b = "1", orog = "L"), varying = "b"),
+  atmosphere_sleve_coordinate =
+    list(coordinate = "a", direction = "UP", varying = c("b1", "b2"),
+         terms = c(b1 = "1", b2 = "1", ztop = "L", zsurf1 = "L", zsurf2 = "L")),
+  ocean_sigma_coordinate =
+    list(coordinate = "sigma", direction = "UP", terms = c(eta = "L", depth = "L")),
+  ocean_s_coordinate =
+    list(coordinate = "s", direction = "UP", terms = c(eta = "L", depth = "L", depth_c = "L", a = "1", b = "1")),
+  ocean_s_coordinate_g1 =
+    list(coordinate = "s", direction = "UP", terms = c(C = "1", eta = "L", depth = "L", depth_c = "L"), varying = "C"),
+  ocean_s_coordinate_g2 =
+    list(coordinate = "s", direction = "UP", terms = c(C = "1", eta = "L", depth = "L", depth_c = "L"), varying = "C"),
+  ocean_sigma_z_coordinate =
+    list(direction = "UP", terms = c(eta = "L", depth = "L", depth_c = "L", nsigma = "1"))
+)
+
+# Units of pressure and length in terms of Pa and m, and other spellings of them
+.parametric_units <- list(P = c(Pa = 1, hPa = 100, mbar = 100, kPa = 1000, dbar = 1e4, bar = 1e5),
+                          L = c(m = 1, km = 1000, cm = 0.01))
+.parametric_unit_names <- c(pascal = "Pa", hectopascal = "hPa", kilopascal = "kPa", millibar = "mbar", mb = "mbar",
+                            decibar = "dbar", meter = "m", metre = "m", kilometer = "km", kilometre = "km",
+                            centimeter = "cm", centimetre = "cm")
+
+# The symbol of unit `x` in unit family "P" or "L", or NA if it is not in it.
+.parametric_unit <- function(x, family) {
+  if (!x %in% names(.parametric_units[[family]]))
+    x <- .parametric_unit_names[sub("s$", "", tolower(x))]
+  if (x %in% names(.parametric_units[[family]])) unname(x) else NA_character_
+}
+
+# Create the `cs` parametric definition from `def`, the result of
+# `CFAxisVertical$parametric_definition()` for the axis with name `axis_name`.
+# Terms that are not constant or short are written to Zarr group `grp` by
+# function `write_term`, called with the element of `def$terms`; boundary values
+# are written here. `external` is the path to `grp` from the data array.
+#' @noRd
+.write_parametric <- function(def, axis_name, grp, external, write_term) {
+  conv <- geozarr::zarr_convention_cs$new()
+  terms <- lapply(def$terms, function(t) {
+    if (is.null(t$obj)) return(conv$values_explicit(t$value))
+    n <- prod(t$shape)
+    if (!isTRUE(t$varies) &&
+        (n == 1L || (identical(t$dims, axis_name) && n <= geozarr::geozarr_options()$max_explicit)))
+      return(conv$values_explicit(as.vector(t$obj$values) * t$scale))
+    write_term(t)
+    conv$values_external(paste0(external, "/", t$name))
+  })
+  boundaries <- lapply(def$boundaries, function(b) {
+    .write_zarr_array(grp, b$obj$name, b$obj, b$values, c("bnds", axis_name))
+    conv$values_external(paste0(external, "/", b$obj$name))
+  })
+  conv$parametric(def$formula, terms, def$unit, id = if (!is.null(def$id)) geozarr::zarr_conv_proj$new(def$id),
+                  boundaries = if (length(boundaries)) boundaries)
+}
+
+# Signal that an axis cannot be exported with its parametric definition
+.not_parametric <- function(...)
+  stop(errorCondition(paste0(...), class = "ncdfCF_not_parametric"))
 
 #' Vertical CF axis object
 #'
@@ -229,6 +308,259 @@ CFAxisVertical <- R6::R6Class("CFAxisVertical",
       private$.computed_values <- v
     },
 
+    # The GeoZarr coordinates of this parametric axis, with the parametric
+    # definition. Signals condition "ncdfCF_not_parametric" when that is not
+    # possible, before anything is written. See `geozarr_axis()` for the
+    # arguments.
+    geozarr_parametric = function(grp, external, var) {
+      def <- self$parametric_definition(var)
+      for (nm in names(def$terms)) {
+        t <- def$terms[[nm]]
+        existing <- if (!is.null(t$obj)) grp$children[[t$name]]
+        if (!is.null(existing) && prod(t$shape) > 1L && !identical(as.integer(existing$shape), t$shape))
+          .not_parametric('a different Zarr array "', t$name, '" already exists for term "', nm, '"')
+      }
+
+      parametric <- .write_parametric(def, self$name, grp, external, function(t)
+        .write_zarr_term(grp, t$name, t$obj, t$dims, t$scale))
+      crd <- def$coordinates
+      out <- if (is.null(crd$values))
+        geozarr::CoordinatesPacked$new(self$name, crd$direction, "1", c(0, 1), self$length, crd$bounds, crd$attributes)
+      else
+        private$zarr_coordinates(grp, crd, crd$unit, crd$attributes)
+      out$parametric <- parametric
+      for (obj in private$.terms$param)
+        if (!is.null(obj)) obj$in_definition <- TRUE
+      out
+    },
+
+    # Compile the parametric definition of this axis, see the public method
+    # `parametric_definition()`.
+    compile_definition = function(var) {
+      formula <- private$.parameter_name
+      def <- .parametric_formulas[[formula]]
+      if (is.null(def))
+        .not_parametric('formula "', formula, '" is not supported')
+      hybrid <- formula == "atmosphere_hybrid_sigma_pressure_coordinate"
+      sigma_z <- formula == "ocean_sigma_z_coordinate"
+
+      # The object with the data of a term: this axis, a formula term, or NULL.
+      # Terms that are not on file are 0, as per CF, if that makes sense.
+      term <- function(nm) {
+        ndx <- match(tolower(nm), tolower(private$.terms$term)) # case-insensitive in CF
+        if (is.na(ndx)) return(NULL)
+        obj <- private$.terms$param[[ndx]]
+        if (is.null(obj)) self
+        else if (obj$has_data) obj
+      }
+      unit_of <- function(obj) {
+        u <- if (!is.null(obj)) obj$attribute("units")
+        if (is.character(u) && !is.na(u) && nzchar(u)) u else NA_character_
+      }
+
+      # The variant of the hybrid sigma-pressure formula with term "ap". Files
+      # following example 7.3 of CF have "a" in units of pressure.
+      cf_name <- function(nm) nm
+      if (hybrid && (!is.null(term("ap")) || !is.na(.parametric_unit(unit_of(term("a")), "P")))) {
+        if (is.null(term("ap"))) cf_name <- function(nm) if (nm == "ap") "a" else nm
+        def$terms <- c(ap = "P", b = "1", ps = "P")
+        def$varying <- c("ap", "b")
+      }
+
+      objs <- lapply(setNames(nm = names(def$terms)), function(nm) term(cf_name(nm)))
+      for (nm in intersect(names(objs), c("p0", "ps", "depth", "ztop")))
+        if (is.null(objs[[nm]])) .not_parametric('there is no data for term "', nm, '"')
+
+      # Terms must have the axes of the data variable
+      var_dims <- vapply(var$axes, function(ax) ax$length, integer(1L))
+      names(var_dims) <- vapply(var$axes, function(ax) ax$name, character(1L))
+      cells <- function(obj) if (identical(obj, self)) self$length else prod(obj$dim())
+      term_dims <- function(obj)
+        vapply(obj$axes, function(ax) ax$name, character(1L), USE.NAMES = FALSE)[seq_along(obj$dim())]
+      for (nm in names(objs)) {
+        obj <- objs[[nm]]
+        if (is.null(obj) || cells(obj) == 1L) next
+        if (identical(obj, self) || !identical(unname(var_dims[term_dims(obj)]), as.integer(obj$dim())))
+          .not_parametric('term "', nm, '" does not have the axes of the data variable')
+      }
+
+      # Pressures and lengths must have the same unit: that of the largest term.
+      # Terms without a unit are taken to have that unit.
+      family <- if ("P" %in% def$terms) "P" else "L"
+      dimensional <- objs[def$terms == family]
+      if (formula == "atmosphere_hybrid_height_coordinate") dimensional$a <- term("a")
+      if (sigma_z) dimensional$zlev <- term("zlev")
+      dimensional <- dimensional[lengths(dimensional) > 0L]
+      units <- vapply(dimensional, unit_of, character(1L))
+      symbols <- vapply(units, .parametric_unit, character(1L), family = family)
+      if (any(bad <- is.na(symbols) & !is.na(units)))
+        .not_parametric('term "', names(units)[bad][1L], '" has unsupported unit "', units[bad][1L], '"')
+      if (all(is.na(units)))
+        .not_parametric("none of the terms has a unit")
+      size <- vapply(dimensional, cells, numeric(1L))
+      unit <- symbols[!is.na(symbols)][[which.max(size[!is.na(symbols)])]]
+      scale <- function(nm) {
+        s <- symbols[nm]
+        if (is.na(s)) 1 else .parametric_units[[family]][[s]] / .parametric_units[[family]][[unit]]
+      }
+
+      # The CRS of computed heights
+      id <- if (family == "L") {
+        sn <- c(self$attribute("computed_standard_name"),
+                vapply(objs[c("depth", "orog", "ztop", "eta")], function(obj)
+                  if (is.null(obj)) NA_character_ else as.character(obj$attribute("standard_name")), character(1L)))
+        .wkt2_heights(sn, unit, var$crs) %||% .not_parametric("heights above an ellipsoid are not supported")
+      }
+
+      # Coordinate and boundary values
+      crd <- if (hybrid) private$zarr_hybrid_values(objs, term, unit, cf_name)
+             else if (sigma_z) private$zarr_sigma_z_values(objs, term, scale)
+             else {
+               obj <- term(def$coordinate)
+               if (is.null(obj)) .not_parametric('there is no data for term "', def$coordinate, '"')
+               s <- if (formula == "atmosphere_hybrid_height_coordinate") scale("a") else 1
+               bnds <- private$term_bounds(def$coordinate, obj)$values
+               list(values = as.vector(obj$values) * s, bounds = if (!is.null(bnds)) bnds * s,
+                    direction = def$direction, flip = !is.null(bnds) && bnds[1L, 1L] > bnds[2L, 1L])
+             }
+      if (length(crd$values) != self$length || anyNA(crd$values) ||
+          (self$length > 1L && .monotonicity(crd$values) == 0L))
+        .not_parametric("the coordinate values are not monotonic along the axis")
+
+      # Boundary values are on both the coordinates and the varying terms
+      term_bnds <- lapply(setNames(nm = def$varying), function(nm) private$term_bounds(cf_name(nm), objs[[nm]]))
+      if (any(lengths(term_bnds) == 0L)) crd$bounds <- NULL
+      if (is.null(crd$bounds)) term_bnds <- list()
+      if (crd$flip) crd$bounds <- crd$bounds[2:1, , drop = FALSE]
+
+      # Compile the definition
+      terms <- lapply(objs, function(obj) {
+        if (is.null(obj)) return(list(value = 0))
+        dims <- if (length(obj$axes)) term_dims(obj) else character(0L)
+        shape <- if (length(dims)) as.integer(obj$dim()) else integer(0L)
+        list(obj = obj, name = obj$name, dims = dims, shape = shape)
+      })
+      for (nm in names(terms))
+        if (!is.null(terms[[nm]]$obj)) terms[[nm]]$scale <- scale(nm)
+      if (sigma_z) terms$nsigma <- list(value = crd$nsigma)
+      boundaries <- lapply(setNames(nm = names(term_bnds)), function(nm) {
+        vals <- term_bnds[[nm]]$values * scale(nm)
+        list(obj = term_bnds[[nm]], values = if (crd$flip) vals[2:1, , drop = FALSE] else vals)
+      })
+
+      atts <- self$geozarr_attributes()
+      atts["standard_name"] <- NULL # covered by the name of the formula
+      coordinates <- list(direction = crd$direction, attributes = atts)
+      if (hybrid) {
+        coordinates$unit <- "1"
+        if (length(boundaries)) coordinates$bounds <- c(-0.5, 0.5)
+      } else {
+        coordinates$unit <- if (sigma_z || !is.null(dimensional$a)) unit else "1"
+        coordinates[c("values", "bounds")] <- crd[c("values", "bounds")]
+      }
+
+      list(formula = formula, unit = unit, id = id, coordinates = coordinates, terms = terms, boundaries = boundaries)
+    },
+
+    # Create GeoZarr coordinates from `crd`, a list with values, bounds and
+    # direction. External arrays are written to `grp`.
+    zarr_coordinates = function(grp, crd, unit, atts) {
+      vals <- crd$values
+      bnds <- crd$bounds
+      if (!is.null(bnds)) {
+        offsets <- c(bnds[1L, 1L] - vals[1L], bnds[2L, 1L] - vals[1L])
+        if (all(.near(bnds[1L, ] - vals, offsets[1L])) && all(.near(bnds[2L, ] - vals, offsets[2L])))
+          bnds <- offsets
+        else
+          .write_zarr_array(grp, paste0(self$name, "_bounds"), list(NC = NULL), bnds, c("bnds", self$name))
+      }
+
+      if (length(vals) > 2L && .is_regular(vals))
+        return(geozarr::CoordinatesPacked$new(self$name, crd$direction, unit, c(vals[1L], vals[2L] - vals[1L]),
+                                              length(vals), bnds, atts))
+      if (length(vals) > geozarr::geozarr_options()$max_explicit)
+        .write_zarr_array(grp, self$name, list(NC = NULL), vals, self$name, atts)
+      geozarr::CoordinatesIrregular$new(self$name, crd$direction, unit, vals, bnds, atts)
+    },
+
+    # The boundary values of a formula term: a CFBounds instance whose values
+    # are aligned with this axis, or NULL. The boundary variable is named in the
+    # "formula_terms" attribute of the boundary variable of this axis or in the
+    # "bounds" attribute of the term. `obj` has the data of term `nm`.
+    term_bounds = function(nm, obj) {
+      if (is.null(obj)) return(NULL)
+      if (identical(obj, self)) return(private$.bounds)
+
+      name <- NA_character_
+      if (!is.null(private$.bounds) && !is.na(ft <- private$.bounds$attribute("formula_terms"))) {
+        ft <- strsplit(trimws(gsub(":", " ", ft, fixed = TRUE)), "\\s+")[[1L]]
+        name <- ft[match(tolower(nm), tolower(ft[c(TRUE, FALSE)])) * 2L]
+      }
+      if (is.na(name)) name <- obj$attribute("bounds")
+      if (is.na(name) || is.null(self$NC)) return(NULL)
+      ncvar <- self$NC$group$find_by_name(name)
+      if (is.null(ncvar)) return(NULL)
+
+      # Read only the part that this axis covers
+      start <- private$.NC_map$start %||% 1L
+      out <- CFBounds$new(ncvar, group = self$group, start = c(1L, start), count = c(2L, self$length))
+      if (identical(dim(out$values), c(2L, self$length))) out else NULL
+    },
+
+    # Direction and boundary order of the levels of the hybrid sigma-pressure
+    # formula, from the nominal pressure of the levels. The coordinates have no
+    # meaningful values, just the index of the level.
+    zarr_hybrid_values = function(objs, term, unit, cf_name) {
+      nominal <- function(a, b) {
+        if (!is.null(objs$ap)) {
+          u <- .parametric_unit(objs$ap$attribute("units"), "P")
+          a <- a * (if (is.na(u)) .parametric_units$P[[unit]] else .parametric_units$P[[u]]) / 101325
+        }
+        a + b
+      }
+      vals <- function(x) if (is.null(x)) 0 else x$values
+      nm <- if (is.null(objs$ap)) "a" else "ap"
+      p <- as.vector(nominal(vals(objs[[nm]]), vals(objs$b)))
+      up <- length(p) > 1L && p[1L] > p[length(p)]
+
+      ba <- private$term_bounds(cf_name(nm), objs[[nm]])
+      bb <- private$term_bounds("b", objs$b)
+      bnds <- if (!is.null(ba) && !is.null(bb)) nominal(ba$values, bb$values)
+      list(values = seq_len(self$length) - 1, bounds = bnds, direction = if (up) "UP" else "DOWN",
+           flip = !is.null(bnds) && (bnds[1L, 1L] > bnds[2L, 1L]) != up)
+    },
+
+    # Coordinate values of the ocean sigma over z formula: sigma * depth_c for
+    # the sigma layers, zlev for the others. Also returns the number of sigma
+    # layers, which follows from the missing values if "nsigma" is not given.
+    zarr_sigma_z_values = function(objs, term, scale) {
+      sigma <- term("sigma")
+      zlev <- term("zlev")
+      if (is.null(sigma) || is.null(zlev))
+        .not_parametric('there is no data for term "', if (is.null(sigma)) "sigma" else "zlev", '"')
+      depth_c <- if (is.null(objs$depth_c)) 0 else as.vector(objs$depth_c$values) * scale("depth_c")
+      if (length(depth_c) != 1L || depth_c <= 0)
+        .not_parametric('term "depth_c" must be a single positive value')
+
+      z <- as.vector(zlev$values) * scale("zlev")
+      s <- as.vector(sigma$values)
+      is_sigma <- if (is.null(objs$nsigma)) !is.na(s)
+                  else seq_along(s) <= as.vector(objs$nsigma$values)
+      if (any(z[!is_sigma] >= -depth_c, na.rm = TRUE))
+        .not_parametric('term "zlev" must be below "depth_c"')
+
+      sb <- private$term_bounds("sigma", sigma)$values
+      bnds <- private$term_bounds("zlev", zlev)$values
+      if (!is.null(sb) && !is.null(bnds)) {
+        bnds <- bnds * scale("zlev")
+        bnds[, is_sigma] <- sb[, is_sigma] * depth_c
+      } else
+        bnds <- NULL
+
+      list(values = ifelse(is_sigma, s * depth_c, z), bounds = bnds, direction = "UP",
+           flip = !is.null(bnds) && bnds[1L, 1L] > bnds[2L, 1L], nsigma = sum(is_sigma))
+    },
+
     # Helper function to determine the computed name of ocean formulations
     ocean_computed_name = function() {
       switch(private$.terms[private$.terms$term == "depth", ]$param[[1L]]$attribute("standard_name"),
@@ -431,6 +763,9 @@ CFAxisVertical <- R6::R6Class("CFAxisVertical",
                                    attributes = self$attributes)
         }
         private$copy_properties_into(ax, rng)
+        if (!is.null(private$.terms))
+          ax$set_parametric_terms(private$.parameter_name, private$.terms)
+        ax
       }
     },
 
@@ -474,6 +809,79 @@ CFAxisVertical <- R6::R6Class("CFAxisVertical",
       atts
     },
 
+    #' @description Create the GeoZarr coordinate system axis for this axis,
+    #'   inclusive of auxiliary coordinates, boundary values and the parametric
+    #'   definition.
+    #' @details A parametric axis is written according to the `cs` convention:
+    #'   * Terms that are a single value, or that are short and vary along this
+    #'   axis only, are included in the definition. Other terms are written to
+    #'   Zarr arrays in `grp`, with the name of the netCDF variable. A term that
+    #'   is not on file has a value of 0.
+    #'   * All pressures or lengths have the same unit, that of the largest
+    #'   term. Terms without a "units" attribute are taken to have that unit.
+    #'   * The boundary values of terms are taken from the "formula_terms"
+    #'   attribute of the boundary variable of this axis, or from the "bounds"
+    #'   attribute of the term. If any term that varies along this axis does not
+    #'   have them, no boundary values are written.
+    #'   * The datum of computed heights is taken from the standard names of the
+    #'   terms and the grid mapping of the data variable.
+    #'
+    #'   A warning is given and the axis is written with its plain coordinate
+    #'   values, without parametric definition, when:
+    #'   * The formula is not supported by the `cs` convention, such as
+    #'   "ocean_double_sigma_coordinate".
+    #'   * There is no data for term "p0", "ps", "depth" or "ztop", or for the
+    #'   term that is held by the coordinates.
+    #'   * A term does not have the axes of the data variable, as with
+    #'   staggered grids.
+    #'   * A term has a unit that is not a common unit of pressure or length, or
+    #'   none of the terms has a unit.
+    #'   * The coordinate values are not monotonic.
+    #'   * The heights are relative to an ellipsoid.
+    #'   * A Zarr array with the name of the term but a different shape exists.
+    #' @param grp An instance of `zarr_group` where the axis will be located in
+    #'   the Zarr store, as well as the terms of a parametric axis.
+    #' @param external Character string. The path to `grp`, relative to the Zarr
+    #'   array of the data variable.
+    #' @param var The [CFVariable] that is being written. If `NULL` (default) or
+    #'   a formula term, the parametric definition is not included.
+    #' @return An instance of [geozarr::CoordinateSystemAxis].
+    geozarr_axis = function(grp, external = "..", var = NULL) {
+      if (is.null(var) || !self$is_parametric || inherits(var, "CFVerticalParametricTerm"))
+        return(super$geozarr_axis(grp))
+
+      crds <- tryCatch(private$geozarr_parametric(grp, external, var),
+        ncdfCF_not_parametric = function(cnd) {
+          warning('Vertical axis "', self$name, '" of data variable "', var$name,
+                  '" is written without its parametric definition: ', conditionMessage(cnd), call. = FALSE)
+          self$geozarr_coordinates(grp)
+        })
+      aux <- lapply(private$.aux, function(crd) crd$geozarr_coordinates(grp))
+      geozarr::CoordinateSystemAxis$new(self$name, "Z", c(list(crds), aux))
+    },
+
+    #' @description Compile the definition of this parametric axis for export to
+    #'   Zarr with the `cs` convention, without writing anything. Used
+    #'   internally. See `geozarr_axis()` for the conditions under which there is
+    #'   no definition; these signal a condition of class
+    #'   "ncdfCF_not_parametric".
+    #' @param var The [CFVariable] that is being written.
+    #' @return A `list` with elements:
+    #'   * "formula", "unit" and "id": the name of the formula, the unit of the
+    #'   dimensional terms and the vertical CRS, `NULL` for pressures.
+    #'   * "coordinates": a `list` with the "values", "bounds", "unit",
+    #'   "direction" and "attributes" of the coordinates. There are no "values"
+    #'   if the formula does not use them.
+    #'   * "terms": a named `list` by term. Each element is a `list` with either
+    #'   a "value", or with the "obj" that has the data, its "name", "dims" and
+    #'   "shape", and the "scale" to convert it to the unit of the definition.
+    #'   * "boundaries": a named `list` by varying term, each a `list` with the
+    #'   [CFBounds] "obj" and the "values" in the unit and order of the
+    #'   definition.
+    parametric_definition = function(var) {
+      private$compile_definition(var)
+    },
+
     #' @description Create the GeoZarr coordinates for this vertical axis. If the
     #'   coordinate values are not regular and longer than a set minimum, write
     #'   the coordinates to the group as a new Zarr array if it does not yet
@@ -488,6 +896,7 @@ CFAxisVertical <- R6::R6Class("CFAxisVertical",
       vals <- self$values
 
       unit <- self$attribute("units")
+      if (is.na(unit) || !nzchar(unit)) unit <- "1"
       positive <- self$attribute("positive")
       dir <- if (is.na(positive)) "DOWN"
              else toupper(positive)
@@ -505,7 +914,7 @@ CFAxisVertical <- R6::R6Class("CFAxisVertical",
           bnds <- c(bnds[1L,1L] - vals[1L], bnds[2L,1L] - vals[1L])
         else
           # Irregular, write array to the Zarr group
-          private$.bounds$write_geozarr(grp, paste0(self$name, "_bounds"), self$name)
+          private$.bounds$write_zarr(grp, paste0(self$name, "_bounds"), self$name)
       }
 
       # Irregular

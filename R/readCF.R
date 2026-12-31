@@ -511,7 +511,7 @@ peek_ncdf <- function(resource) {
 #' @noRd
 .configureParametricTerms <- function(axes) {
   lapply(axes, function(ax) {
-    if (!is.na(ft <- ax$attribute("formula_terms"))) {
+    if (inherits(ax, "CFAxisVertical") && !is.na(ft <- ax$attribute("formula_terms"))) {
       ft <- trimws(strsplit(ft, " ")[[1L]], whitespace = ":")
       dim(ft) <- c(2, length(ft) * 0.5)
       rownames(ft) <- c("term", "variable")
@@ -530,8 +530,30 @@ peek_ncdf <- function(resource) {
         }
       })
       ax$set_parametric_terms(ax$attribute("standard_name"), ft)
+      .claimTermBounds(ax, ft)
     }
   })
+}
+
+# Make a CFBounds instance for the boundary variables of the formula terms `ft`
+# of vertical axis `ax`, so that they are not taken for data variables. These
+# are named in the "formula_terms" of the boundary variable of the axis or in the
+# "bounds" attribute of the terms.
+.claimTermBounds <- function(ax, ft) {
+  grp <- ax$NC$group
+  bnds <- if (!is.na(nm <- ax$attribute("bounds"))) grp$find_by_name(nm)
+  bnds_ft <- if (inherits(bnds, "NCVariable") && !is.na(a <- bnds$attribute("formula_terms")))
+    strsplit(trimws(gsub(":", " ", a, fixed = TRUE)), "\\s+")[[1L]][c(FALSE, TRUE)]
+  term_bnds <- lapply(ft$variable, function(v) {
+    var <- grp$find_by_name(v)
+    if (inherits(var, "NCVariable") && !is.na(b <- var$attribute("bounds"))) b
+  })
+  # The same variable may be a term of both the coordinates and the boundaries
+  for (nm in setdiff(c(bnds_ft, unlist(term_bnds)), ft$variable)) {
+    var <- grp$find_by_name(nm)
+    if (inherits(var, "NCVariable") && !length(var$CF))
+      .readBounds(ax$group, nm)
+  }
 }
 
 #' Make CF constructs for "cell_measures" references

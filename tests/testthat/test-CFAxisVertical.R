@@ -217,3 +217,17 @@ test_that("Appending to a parametric axis drops the formula terms", {
   expect_equal(length(ap$values), 5L)
   expect_false(ap$is_parametric)
 })
+
+test_that("Subsetting along a parametric axis retains the formula terms", {
+  ax <- open_ncdf(.write_hybrid())[["ta"]]$subset(lev = c(0.05, 0.6))$axes[["lev"]]
+  expect_equal(ax$length, 2L)
+  vals <- ax$parametric_coordinates$raw()
+  expect_equal(dim(vals), c(2L, 2L, 2L, 2L))
+  expect_equal(unname(vals[2, 1, 1, 2]), 0.05 * 1e5 + 0.5 * (1e5 + 6))
+})
+
+test_that("A term that is not on file is retained when subsetting", {
+  ax <- open_ncdf(.write_ocean_s(1L, "none"))[["temp"]]$subset(x = 2)$axes[["s_rho"]]
+  expect_equal(ax$formula_terms$param[[3L]]$values, 0)
+  expect_equal(unname(ax$parametric_coordinates$raw()[1, 2, 3]), 10 * -0.375 + (80 - 10) * -0.3)
+})

@@ -308,9 +308,9 @@ test_that("copy_to_geozarr() records the valid range and stores out-of-range cel
   expect_equal(as.vector(gza[]), c(-9999, 2, 3, 4, 5, rep(-9999, 7L)))
 })
 
-# --- write_geozarr() ------------------------------------------------------
+# --- write_zarr() ------------------------------------------------------
 
-test_that("write_geozarr() keeps the Zarr default fill value and stores the missing value", {
+test_that("write_zarr() keeps the Zarr default fill value and stores the missing value", {
   skip_if_not_installed("RNetCDF")
   skip_if_not_installed("geozarr")
   fn <- make_grid_nc(fill = -9999, valid_range = c(0, 100))
@@ -318,7 +318,7 @@ test_that("write_geozarr() keeps the Zarr default fill value and stores the miss
 
   ds <- open_ncdf(fn)
   grp <- zarr::create_zarr()$add_group("/", "g")
-  ds[[ds$var_names[1L]]]$write_geozarr(grp)
+  ds[[ds$var_names[1L]]]$write_zarr(grp)
   arr <- grp$children[["v"]]
 
   expect_true(arr$data_type$fill_value > 1e36)
@@ -329,7 +329,7 @@ test_that("write_geozarr() keeps the Zarr default fill value and stores the miss
   expect_equal(as.vector(arr[])[-1L], as.numeric(2:12))
 })
 
-test_that("write_geozarr() sets no missing value attributes without a missing value", {
+test_that("write_zarr() sets no missing value attributes without a missing value", {
   skip_if_not_installed("RNetCDF")
   skip_if_not_installed("geozarr")
   fn <- make_grid_nc()
@@ -337,7 +337,7 @@ test_that("write_geozarr() sets no missing value attributes without a missing va
 
   ds <- open_ncdf(fn)
   grp <- zarr::create_zarr()$add_group("/", "g")
-  ds[[ds$var_names[1L]]]$write_geozarr(grp)
+  ds[[ds$var_names[1L]]]$write_zarr(grp)
   arr <- grp$children[["v"]]
 
   expect_null(arr$attribute("missing_value"))
@@ -1239,7 +1239,7 @@ test_that("aggregation along a Y axis works without an auxiliary grid", {
   expect_equal(gza$shape, c(2L, 6L, 3L))
 })
 
-test_that("write_geozarr() writes an auxiliary grid on bare dimensions", {
+test_that("write_zarr() writes an auxiliary grid on bare dimensions", {
   skip_if_not_installed("RNetCDF")
   skip_if_not_installed("geozarr")
   fn <- make_ll_nc(0:2)
@@ -1247,7 +1247,7 @@ test_that("write_geozarr() writes an auxiliary grid on bare dimensions", {
   var <- open_vars(fn)$vars[[1L]]
 
   grp <- zarr::create_zarr()$add_group("/", "g")
-  expect_no_error(var$write_geozarr(grp))
+  expect_no_error(var$write_zarr(grp))
   arr <- grp$children[["v"]]
   expect_equal(arr$geolocation()$x[], matrix(10 + 0:5 / 10, 3L, 2L))
   expect_equal(arr$geolocation()$y[], matrix(40 + 0:5 / 10, 3L, 2L))
@@ -1685,13 +1685,13 @@ cs_axis <- function(arr, name) {
   NULL
 }
 
-test_that("write_geozarr() writes a discrete axis as an ordinal axis", {
+test_that("write_zarr() writes a discrete axis as an ordinal axis", {
   skip_if_not_installed("geozarr")
   z <- open_ncdf(make_station_nc())$zarr()
   expect_length(cs_axis(z$get_node("/v"), "station"), 0L)
 })
 
-test_that("write_geozarr() writes the time definition of external time coordinates in cs only", {
+test_that("write_zarr() writes the time definition of external time coordinates in cs only", {
   skip_if_not_installed("geozarr")
   times <- cumsum(c(0, rep(c(1, 2), 20)))
   z <- open_ncdf(make_station_nc(times))$zarr()
@@ -1703,7 +1703,7 @@ test_that("write_geozarr() writes the time definition of external time coordinat
   expect_equal(crd$time$epoch, "2000-01-01")
 })
 
-test_that("write_geozarr() leaves out attributes of coordinates that cs covers", {
+test_that("write_zarr() leaves out attributes of coordinates that cs covers", {
   skip_if_not_installed("geozarr")
   z <- open_ncdf(make_station_nc(atts = list(coordinate_defines = "point", long_name = "time")))$zarr()
   atts <- cs_axis(z$get_node("/v"), "time")$coordinates[[1L]]$attributes
@@ -1740,7 +1740,7 @@ test_that("copy_to_geozarr() fails when a discrete axis differs in length", {
                'Discrete axis "station" does not have the same length as the GeoZarr array axis')
 })
 
-test_that("write_geozarr() writes geolocation boundary arrays with unit degree", {
+test_that("write_zarr() writes geolocation boundary arrays with unit degree", {
   skip_if_not_installed("geozarr")
   fn <- .write_nc(c(x = 2L, y = 2L, nv = 4L), list(
     list(name = "lon", type = "NC_DOUBLE", dims = c("x", "y"), data = matrix(c(10, 11, 10, 11), 2L),
@@ -1761,7 +1761,7 @@ test_that("write_geozarr() writes geolocation boundary arrays with unit degree",
   }
 })
 
-test_that("write_geozarr() gives axes with a single value the direction of the axis", {
+test_that("write_zarr() gives axes with a single value the direction of the axis", {
   skip_if_not_installed("geozarr")
   fn <- .write_nc(c(lon = 1L, lat = 2L, time = 1L), list(
     list(name = "lon", type = "NC_DOUBLE", dims = "lon", data = 10,
@@ -1780,7 +1780,7 @@ test_that("write_geozarr() gives axes with a single value the direction of the a
 
 cs_time <- function(arr) cs_axis(arr, "time")$coordinates[[1L]]
 
-test_that("write_geozarr() flags a climatological time axis", {
+test_that("write_zarr() flags a climatological time axis", {
   skip_if_not_installed("RNetCDF")
   skip_if_not_installed("geozarr")
   fn <- make_time_nc(c(15, 45), climatology = TRUE)
@@ -1790,7 +1790,7 @@ test_that("write_geozarr() flags a climatological time axis", {
   expect_false(is.null(crd$boundaries))
 })
 
-test_that("write_geozarr() does not flag an ordinary time axis", {
+test_that("write_zarr() does not flag an ordinary time axis", {
   skip_if_not_installed("RNetCDF")
   skip_if_not_installed("geozarr")
   fn <- make_time_nc(0:2, bounds = TRUE)
@@ -1831,4 +1831,39 @@ test_that("copy_to_geozarr() fails when only one time axis is a climatology", {
   gza <- geozarr::create_geozarr_array("v", grp, .aggregate_axes(ov$vars[1L], "time"), "float32")
   expect_error(copy_to_geozarr(ov$vars[[2L]], gza), "climatology in only one")
   expect_silent(copy_to_geozarr(ov$vars[[1L]], gza))
+})
+
+# --- Variables without X and Y axes ---------------------------------------
+
+# A file with a gridded variable, a zonal mean and time series, one of which is
+# character.
+series_nc <- function() {
+  .write_nc(c(lon = 2L, lat = 3L, time = 4L, chars = 5L), list(
+    list(name = "lon", type = "NC_DOUBLE", dims = "lon", data = c(10, 11), atts = list(units = "degrees_east", axis = "X")),
+    list(name = "lat", type = "NC_DOUBLE", dims = "lat", data = c(1, 2, 3), atts = list(units = "degrees_north", axis = "Y")),
+    list(name = "time", type = "NC_DOUBLE", dims = "time", data = c(0, 1, 3, 9), atts = list(units = "days since 2000-01-01")),
+    list(name = "grid", type = "NC_FLOAT", dims = c("lon", "lat", "time"), data = array(1:24, 2:4)),
+    list(name = "zonal", type = "NC_FLOAT", dims = c("lat", "time"), data = matrix(1:12, 3, 4)),
+    list(name = "co2", type = "NC_DOUBLE", dims = "time", data = c(380, 381, 382, 383), atts = list(units = "ppm")),
+    list(name = "stamp", type = "NC_CHAR", dims = c("chars", "time"), data = c("one", "two", "three", "four"))))
+}
+
+test_that("a data set with variables without X and Y axes is exported", {
+  z <- open_ncdf(series_nc())$zarr()
+  for (nm in c("grid", "zonal", "co2", "stamp"))
+    expect_s3_class(z$get_node(paste0("/", nm)), "geozarr_array")
+})
+
+test_that("write_zarr() writes a time series with its coordinates", {
+  fn <- tempfile(fileext = ".zarr")
+  open_ncdf(series_nc())$zarr(fn)
+  a <- zarr::open_zarr(fn)$get_node("/co2")
+  expect_equal(as.vector(a[]), c(380, 381, 382, 383))
+  expect_identical(a$attribute("units"), "ppm")
+  expect_equal(a$coordinate_system$axes$time$coordinates$offsets, c(0, 1, 3, 9))
+})
+
+test_that("write_zarr() writes a character time series", {
+  z <- open_ncdf(series_nc())$zarr()
+  expect_identical(as.vector(z$get_node("/stamp")[]), c("one", "two", "three", "four"))
 })

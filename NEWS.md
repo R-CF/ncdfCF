@@ -6,16 +6,24 @@
 #### API
 - DSG support is provided through three new classes: `CFFeatureCollection`, `CFFeature` and `CFFeatureVariable`. A [new article](https://r-cf.github.io/ncdfCF/articles/34_Discrete_sampling_geometries.html) on the topic explains the logical model of the underlying CF structure and `ncdfCF` implementation in detail.
 - DSG feature collections can be exported to Zarr, using `CFDataset$zarr()`.
+- Parametric vertical coordinates are exported to Zarr, by `CFDataset$zarr()` and `CFVariable$write_zarr()`, with the parametric definition of the `cs` convention. All formulas of CF Appendix D are supported except "ocean_double_sigma_coordinate". An axis that cannot be exported with its definition, such as on a staggered grid where the formula terms do not have the axes of the data variable, is written with its plain coordinate values and a warning. See `CFAxisVertical$geozarr_axis()` for details. The formula terms are written to the group for external coordinates, not as data variables.
+- `aggregate_geozarr()` supports parametric vertical coordinates. Formula terms that vary along the aggregated axes, such as the surface pressure over time, are aggregated with the data. The parametric axis itself cannot be aggregated along: that is an error, where previously the plain coordinate values were combined.
 - Climatological time axes are exported to Zarr with the `climatology` flag in the time definition of the `cs` convention, by `CFDataset$zarr()` and `aggregate_geozarr()`. Climatological and ordinary time axes cannot be aggregated together, and `copy_to_geozarr()` checks that the time axes of the data variable and the GeoZarr array are both climatologies or neither.
 
 #### Code
 - Package `data.table` is imported, rather than suggested as before, to support the DSG functionality.
-- Method `CFDataset$geozarr()` has been renamed to `CFDataset$zarr()`.
+- Method `CFDataset$geozarr()` has been renamed to `CFDataset$zarr()`. Likewise, the `write_geozarr()` methods of `CFVariable`, `CFGroup`, `CFBounds` and `CFAuxiliaryLongLat` are now `write_zarr()`.
+- Data variables without an X or Y axis, such as a time series, are exported to Zarr with their coordinates. Previously the export of a data set with such a variable failed.
 - Export to GeoZarr follows the `cs` convention more closely (requires geozarr >= 0.4.0.9000):
   - CF attributes that are covered by fields of the `cs` convention are not written with the coordinates: "axis", "units", "bounds", "coordinate_defines", "formula_terms", "computed_standard_name", "calendar", "climatology" and "positive", as well as "actual_range". The data variable no longer writes "coordinates" in aggregation (the attribute was misnamed "coords").
   - External time coordinate arrays carry no "unit" and "epoch" attributes and external boundary arrays of axes no "units": these are fields of the coordinates that reference them. Geolocation arrays and their boundary arrays have attribute "unit" with value "degree".
   - An axis with a single coordinate has the direction of the axis (e.g. "FUTURE" for a single time step), no longer "OTHER".
   - A discrete axis is an ordinal axis, without coordinates. `copy_to_geozarr()` places data on such an axis by position; the axis must have the same length as that of the GeoZarr array.
+- With a parametric vertical axis, the CRS written to Zarr has no vertical component: that applies to the computed coordinates.
+- Boundary variables of formula terms are no longer read as data variables. Opening a file no longer fails when a formula term has a "bounds" attribute, or when an axis that is not recognised as vertical has a "formula_terms" attribute.
+- A vertical axis with standard name "atmosphere_hybrid_sigma_ln_pressure_coordinate" is recognised.
+- Subsetting a data variable along a parametric vertical axis retains the formula terms. Subsetting works when a formula term is not on file.
+- A formula term that is warped from an auxiliary longitude-latitude grid returns its data, rather than 0.
 - A climatology bounds variable is recognised from the "climatology" attribute of its time coordinate variable (previously looked for as "climatology_bounds"), so it is no longer read as a data variable.
 - Development package `zarr.conventions` is in Suggests, fetched from `R-CF/zarr.conventions`.
 

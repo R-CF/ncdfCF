@@ -441,7 +441,7 @@ CFAxisTime <- R6::R6Class("CFAxisTime",
           bnds <- c(bnds[1L,1L] - vals[1L], bnds[2L,1L] - vals[1L])
         else
           # Irregular, write array to the Zarr group
-          private$.bounds$write_geozarr(grp, paste0(self$name, "_bounds"), self$name)
+          private$.bounds$write_zarr(grp, paste0(self$name, "_bounds"), self$name)
       }
 
       # Irregular

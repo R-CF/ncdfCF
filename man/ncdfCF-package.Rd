@@ -145,7 +145,7 @@ variable as a \code{terra::SpatRaster} (2 or 3 dimensions) or
 \item \code{data.table()}: The data values from the data variable as a \code{data.table}
 where every row consists of the permutation of the axis coordinates and a
 final data value.
-\item \code{write_geozarr()}: (requires the \code{geozarr} package) Copy the data variable
+\item \code{write_zarr()}: (requires the \code{geozarr} package) Copy the data variable
 to a group in a Zarr store, using GeoZarr conventions.
 }
 

@@ -76,7 +76,7 @@ current group.}
     \item \href{#method-CFGroup-detach}{\code{CFGroup$detach()}}
     \item \href{#method-CFGroup-write}{\code{CFGroup$write()}}
     \item \href{#method-CFGroup-write_variables}{\code{CFGroup$write_variables()}}
-    \item \href{#method-CFGroup-write_geozarr}{\code{CFGroup$write_geozarr()}}
+    \item \href{#method-CFGroup-write_zarr}{\code{CFGroup$write_zarr()}}
   }
 }
 \if{html}{\out{<details><summary>Inherited methods</summary>
@@ -463,14 +463,14 @@ as well.}
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-CFGroup-write_geozarr"></a>}}
-\if{latex}{\out{\hypertarget{method-CFGroup-write_geozarr}{}}}
-\subsection{\code{CFGroup$write_geozarr()}}{
+\if{html}{\out{<a id="method-CFGroup-write_zarr"></a>}}
+\if{latex}{\out{\hypertarget{method-CFGroup-write_zarr}{}}}
+\subsection{\code{CFGroup$write_zarr()}}{
   Write this group to a Zarr store. Iterate over contained
 objects and walk through the hierarchy.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFGroup$write_geozarr(grp, external = "", geolocation = "")}
+    \preformatted{CFGroup$write_zarr(grp, external = "", geolocation = "")}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{

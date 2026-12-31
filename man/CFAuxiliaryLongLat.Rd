@@ -64,7 +64,7 @@ grids.}
     \item \href{#method-CFAuxiliaryLongLat-grid_index}{\code{CFAuxiliaryLongLat$grid_index()}}
     \item \href{#method-CFAuxiliaryLongLat-clear_cache}{\code{CFAuxiliaryLongLat$clear_cache()}}
     \item \href{#method-CFAuxiliaryLongLat-attach_to_group}{\code{CFAuxiliaryLongLat$attach_to_group()}}
-    \item \href{#method-CFAuxiliaryLongLat-write_geozarr}{\code{CFAuxiliaryLongLat$write_geozarr()}}
+    \item \href{#method-CFAuxiliaryLongLat-write_zarr}{\code{CFAuxiliaryLongLat$write_zarr()}}
     \item \href{#method-CFAuxiliaryLongLat-detach}{\code{CFAuxiliaryLongLat$detach()}}
     \item \href{#method-CFAuxiliaryLongLat-clone}{\code{CFAuxiliaryLongLat$clone()}}
   }
@@ -218,16 +218,16 @@ objects will be stored in this group.}
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-CFAuxiliaryLongLat-write_geozarr"></a>}}
-\if{latex}{\out{\hypertarget{method-CFAuxiliaryLongLat-write_geozarr}{}}}
-\subsection{\code{CFAuxiliaryLongLat$write_geozarr()}}{
+\if{html}{\out{<a id="method-CFAuxiliaryLongLat-write_zarr"></a>}}
+\if{latex}{\out{\hypertarget{method-CFAuxiliaryLongLat-write_zarr}{}}}
+\subsection{\code{CFAuxiliaryLongLat$write_zarr()}}{
   Write the longitude and latitude grids, and their boundary
 values if set, to new Zarr arrays in a Zarr group. Arrays that already
 exist in the group, such as when written for another data variable
 that uses the same grids, are not written again.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFAuxiliaryLongLat$write_geozarr(grp, from = grp, dims = NULL)}
+    \preformatted{CFAuxiliaryLongLat$write_zarr(grp, from = grp, dims = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{

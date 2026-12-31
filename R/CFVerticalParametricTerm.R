@@ -9,7 +9,11 @@ CFVerticalParametricTerm <- R6::R6Class("CFVerticalParametricTerm",
   cloneable = FALSE,
   private = list(
     # Flag to indicate that the instance has no data
-    .nodata = TRUE
+    .nodata = TRUE,
+
+    # Flag to indicate that the term was written to a Zarr store as part of the
+    # parametric definition of a vertical axis.
+    .in_definition = FALSE
   ),
   public = list(
     #' @description Create an instance of this class.
@@ -37,7 +41,7 @@ CFVerticalParametricTerm <- R6::R6Class("CFVerticalParametricTerm",
     #' @return An instance of this class.
     initialize = function(var, group, axes, values = values, start = NA, count = NA, attributes = data.frame()) {
       super$initialize(var, group = group, axes = axes, values = values, start = start, count = count, attributes = attributes)
-      if (inherits(var, "NCVariable"))
+      if (inherits(var, "NCVariable") || (!missing(values) && !is.null(values)))
         private$.nodata <- FALSE
     },
 
@@ -80,6 +84,7 @@ CFVerticalParametricTerm <- R6::R6Class("CFVerticalParametricTerm",
     #'   grid transformation is specified.
     #' @return The new parametric term object.
     subset = function(original_axis_names, new_axes, start, count, aux = NULL, ZT_dim = NULL) {
+      if (private$.nodata) return(self)
       if (!length(private$.axes))
         return(CFVerticalParametricTerm$new(private$.NCobj, group = NULL, axes = list(), attributes = self$attributes))
 
@@ -110,6 +115,17 @@ CFVerticalParametricTerm <- R6::R6Class("CFVerticalParametricTerm",
     has_data = function(value) {
       if (missing(value))
         !private$.nodata
+    },
+
+    #' @field in_definition Logical flag that indicates if the term was written
+    #'   to a Zarr store as part of the parametric definition of a vertical
+    #'   axis. If not, the term is written like any data variable. Used
+    #'   internally.
+    in_definition = function(value) {
+      if (missing(value))
+        private$.in_definition
+      else
+        private$.in_definition <- isTRUE(value)
     },
 
     #' @field values (read-only) The values of the parametric term. Depending on

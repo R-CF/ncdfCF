@@ -1412,7 +1412,10 @@ CFVariable <- R6::R6Class("CFVariable",
     },
 
     #' @description Write the data variable to a Zarr group, including its
-    #'   attributes and other assorted objects. Axes, auxiliary coordinates and
+    #'   attributes and other assorted objects. The data variable is written as a
+    #'   GeoZarr array, using the `cs` or `spatial` convention. The exception is
+    #'   a scalar, which has no axes: it is written as a plain Zarr array of
+    #'   length 1. Axes, auxiliary coordinates and
     #'   boundary values that are regular or short are written inline in the
     #'   attributes of the array, irregular ones have already been stored
     #'   externally.
@@ -1425,9 +1428,25 @@ CFVariable <- R6::R6Class("CFVariable",
     #'   default value for the arguments is `".."`, i.e. objects will be stored
     #'   in the same group as this array. Any locations that do not exist will
     #'   be created in the Zarr store.
+    #' @details The terms of a parametric vertical axis are written to the
+    #'   `external` group. If the axis cannot be exported with its parametric
+    #'   definition a warning is given with the reason, see
+    #'   `CFAxisVertical$geozarr_axis()`. The data variable is still written,
+    #'   with the plain coordinate values.
     #' @return Self, invisibly.
-    write_geozarr = function(grp, external = "..", geolocation = "..") {
+    write_zarr = function(grp, external = "..", geolocation = "..") {
       .check_package("geozarr")
+
+      # Attributes that are structural are written inline with the Zarr array
+      # so filter them out before writing. Leave a few that are descriptive of
+      # the data, such as units.
+      atts <- self$attributes_as_list(delete = c("coordinates", "grid_mapping", "valid_min", "valid_max"))
+
+      # A scalar has no coordinate system
+      if (!length(private$.dims)) {
+        .write_zarr_array(grp, self$name, self, as.vector(self$read_data()), NULL, atts)
+        return(invisible(self))
+      }
 
       # Create Zarr array metadata for the data variable
       # The data is not read here: it is streamed to the array further down
@@ -1449,7 +1468,7 @@ CFVariable <- R6::R6Class("CFVariable",
       # CRS
       crs <- private$.crs
       if (!is.null(crs))
-        crs <- crs$wkt2(.wkt2_axis_info(self))
+        crs <- .wkt2_zarr(crs, self)
 
       # Compile the coordinate system from the axes
       # External coordinate and boundary arrays go to the group given by
@@ -1468,7 +1487,7 @@ CFVariable <- R6::R6Class("CFVariable",
           if (!nzchar(ax$orientation)) ax$orientation <- c("X", "Y")[i]
         }
       }
-      axes <- lapply(private$.axes, function(ax) { ax$geozarr_axis(crd_grp) })
+      axes <- lapply(private$.axes, function(ax) { ax$geozarr_axis(crd_grp, external, self) })
       cs <- geozarr::CoordinateSystem$new("coordinate_system", axes, crs)
 
       # Geolocation arrays from an auxiliary longitude-latitude grid, set
@@ -1477,13 +1496,8 @@ CFVariable <- R6::R6Class("CFVariable",
       # is `grp`.
       if (!is.null(ll <- private$.llgrid)) {
         geo_grp <- .zarr_group(grp, sub("^\\.\\./?", "", geolocation))
-        cs$geolocation <- ll$write_geozarr(geo_grp, grp, .llgrid_dims(self))
+        cs$geolocation <- ll$write_zarr(geo_grp, grp, .llgrid_dims(self))
       }
-
-      # Attributes that are structural are written inline with the Zarr array
-      # so filter them out before writing. Leave a few that are descriptive of
-      # the data, such as units.
-      atts <- self$attributes_as_list(delete = c("coordinates", "grid_mapping", "valid_min", "valid_max"))
 
       # The Zarr fill value is the default for the data type. CF missing data
       # attributes are translated, see `.cf_missing_encoding()`.
@@ -1505,7 +1519,7 @@ CFVariable <- R6::R6Class("CFVariable",
       .write_zarr_slabs(new_array, self, ab$chunk_shape, enc$missing_value)
 
       # Add any auxiliary variables
-      # lapply(private$.aux, function(x) {x$write_geozarr(grp)})
+      # lapply(private$.aux, function(x) {x$write_zarr(grp)})
 
       invisible(self)
     },

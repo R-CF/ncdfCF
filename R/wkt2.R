@@ -193,3 +193,75 @@
   paste0('COMPOUNDCRS["', details$coord_ref_sys_name, '",', horz, ',',
          vert, ',', .wkt2_id(details$coord_ref_sys_code), ']')
 }
+
+# The first component CRS in a COMPOUNDCRS string that starts with any of
+# `keywords`, or an empty string if there is none.
+.wkt2_component <- function(wkt, keywords) {
+  pos <- regexpr(paste0("(?<![A-Z])(", paste(keywords, collapse = "|"), ")\\["), wkt, perl = TRUE)
+  if (pos < 0L) return("")
+  chars <- strsplit(substring(wkt, pos), "", fixed = TRUE)[[1L]]
+  quoted <- cumsum(chars == '"') %% 2L == 1L # brackets in names do not count
+  depth <- cumsum((chars == "[" & !quoted) - (chars == "]" & !quoted))
+  end <- which(depth == 0L & chars == "]" & !quoted)
+  if (length(end)) paste(chars[seq_len(end[1L])], collapse = "") else ""
+}
+
+# The WKT2 string of CRS `crs` for data variable `var`, for export to Zarr. When
+# `var` has a parametric vertical axis, the vertical component of a compound CRS
+# is left out: it applies to the computed coordinates.
+.wkt2_zarr <- function(crs, var) {
+  wkt <- crs$wkt2(.wkt2_axis_info(var))
+  parametric <- any(vapply(var$axes, function(ax) ax$is_parametric, logical(1L)))
+  if (parametric && startsWith(wkt, "COMPOUNDCRS["))
+    .wkt2_component(wkt, c("PROJCRS", "GEOGCRS", "GEODCRS", "GEOGRAPHICCRS", "GEODETICCRS",
+                           "PROJECTEDCRS", "BOUNDCRS", "ENGCRS"))
+  else wkt
+}
+
+# The vertical CRS of heights computed from parametric coordinates, as a `list`
+# with element "wkt2" and, for a well-known CRS, "code":
+# * `names`: standard names of the formula terms and of the computed coordinates,
+#   which tell what surface the heights are relative to.
+# * `unit`: the unit of the heights, "m", "km" or "cm".
+# * `crs`: the CFGridMapping of the data variable, or NULL.
+# Returns NULL for heights above an ellipsoid. These do not form a vertical CRS.
+.wkt2_heights <- function(names, unit, crs = NULL) {
+  att <- function(nm) if (is.null(crs)) NA_character_ else crs$attribute(nm)
+
+  # A vertical CRS given with the data
+  if (!is.na(wkt <- att("crs_wkt")) && nzchar(vert <- .wkt2_component(wkt, "VERTCRS")) &&
+      unit == "m" && grepl('UNIT["metre",1', vert, fixed = TRUE))
+    return(list(wkt2 = vert))
+
+  surface <- "vertical datum"
+  for (nm in names[!is.na(names)]) {
+    found <- c("reference_ellipsoid" = "ellipsoid", "geopotential_datum" = "geopotential datum",
+               "mean_sea_level" = "Mean Sea Level", "geoid" = "geoid", "altitude" = "geoid")
+    found <- found[vapply(names(found), grepl, logical(1L), x = nm, fixed = TRUE)]
+    if (length(found)) {
+      surface <- found[[1L]]
+      break
+    }
+  }
+  if (surface == "ellipsoid") return(NULL)
+
+  datum <- switch(surface,
+                  "geoid" = att("geoid_name"),
+                  "geopotential datum" = att("geopotential_datum_name"),
+                  "Mean Sea Level" = surface,
+                  NA_character_)
+  if (!is.na(datum) && unit == "m") {
+    codes <- epsg_datum$datum_code[epsg_datum$datum_type == "vertical" &
+                                   epsg_datum$datum_name %in% c(datum, paste(datum, "geoid"))]
+    # Coordinate system 6499: gravity-related height, up, in metres
+    code <- epsg_vert_crs$coord_ref_sys_code[epsg_vert_crs$datum_code %in% codes &
+                                             epsg_vert_crs$coord_sys_code %in% 6499L]
+    if (length(code) == 1L)
+      return(list(code = paste0("EPSG:", code), wkt2 = .wkt2_crs_vert(code)))
+  }
+
+  if (is.na(datum)) datum <- paste("Unspecified", surface)
+  uom <- c(m = '"metre",1', km = '"kilometre",1000', cm = '"centimetre",0.01')[[unit]]
+  list(wkt2 = paste0('VERTCRS["Height above ', sub("^Unspecified", "unspecified", datum), '",VDATUM["', datum,
+                     '"],CS[vertical,1],AXIS["gravity-related height (H)",up,LENGTHUNIT[', uom, ']]]'))
+}

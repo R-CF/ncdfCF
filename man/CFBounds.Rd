@@ -43,7 +43,7 @@ is a linked netCDF resource, this object will be detached from it.}
     \item \href{#method-CFBounds-subset}{\code{CFBounds$subset()}}
     \item \href{#method-CFBounds-append}{\code{CFBounds$append()}}
     \item \href{#method-CFBounds-write}{\code{CFBounds$write()}}
-    \item \href{#method-CFBounds-write_geozarr}{\code{CFBounds$write_geozarr()}}
+    \item \href{#method-CFBounds-write_zarr}{\code{CFBounds$write_zarr()}}
   }
 }
 \if{html}{\out{<details><summary>Inherited methods</summary>
@@ -269,15 +269,15 @@ values, usually an axis but could also be an auxiliary CV.}
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-CFBounds-write_geozarr"></a>}}
-\if{latex}{\out{\hypertarget{method-CFBounds-write_geozarr}{}}}
-\subsection{\code{CFBounds$write_geozarr()}}{
+\if{html}{\out{<a id="method-CFBounds-write_zarr"></a>}}
+\if{latex}{\out{\hypertarget{method-CFBounds-write_zarr}{}}}
+\subsection{\code{CFBounds$write_zarr()}}{
   Write the boundary values to a new Zarr array in a Zarr
 group, unless a node with the indicated name already exists in the
 group.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{CFBounds$write_geozarr(grp, name, dims, unit = NULL)}
+    \preformatted{CFBounds$write_zarr(grp, name, dims, unit = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
